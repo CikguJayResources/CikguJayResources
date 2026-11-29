@@ -2,10 +2,10 @@
  * ==========================================================================
  * CIKGU JAY RESOURCES — CENTRALIZED PRODUCT, CAROUSEL & BILINGUAL CATALOG
  * ==========================================================================
- * OFFICIAL PRICING & DISCOUNTS (10 TERAWAL SAHAJA):
- * 1. STiM: RM 500 (Diskaun 50% daripada RM 1,000 · 10 Terawal Sahaja)
- * 2. e-GGs (e-Guru Ganti Sekolah): RM 100 (Diskaun 57% daripada RM 230 · 10 Terawal Sahaja)
- * 3. e-OPR: RM 50 (Diskaun 67% daripada RM 150 · 10 Terawal Sahaja)
+ * OFFICIAL PRICING & DISCOUNTS:
+ * 1. STiM: RM 299 (Diskaun 70% daripada RM 1,000 · Terhad Sehingga Januari 2027 · Beli Sekali Seumur Hidup)
+ * 2. e-GGs (e-Guru Ganti Sekolah): Sedang Dikemaskini (Pembelian ditutup sementara)
+ * 3. e-OPR: Sedang Dikemaskini (Pembelian ditutup sementara)
  *
  * COPYRIGHT PROTECTION:
  * Every product slide in assets/products/* carries the embedded
@@ -39,6 +39,8 @@
     ms: {
       allCategories: "Semua",
       available: "Tersedia",
+      updating: "Sedang Dikemaskini",
+      updatingBtn: "Sedang Dikemaskini",
       comingSoon: "Akan Datang",
       unavailable: "Tidak Tersedia",
       priceTba: "Akan Diumumkan",
@@ -73,6 +75,7 @@
       inquireLicensingCta: "Tempah / Pertanyaan Lesen",
       paymentInfoTitle: "Pembayaran & Penghantaran Digital",
       paymentActiveNote: "Transaksi selamat melalui gerbang pembayaran rasmi.",
+      paymentUpdatingNote: "Perisian ini sedang dikemaskini dengan penambahbaikan baharu. Pembelian ditutup buat sementara waktu sehingga kemas kini selesai.",
       paymentPendingNote: "Integrasi pembayaran automatik (Billplz / BCL, ToyyibPay, CHIP) sedang diaktifkan. Hubungi kami untuk pembelian terus.",
       deliveryPrefix: "Penghantaran:",
       metaIdealFor: "Pengguna Sasaran",
@@ -85,6 +88,8 @@
     en: {
       allCategories: "All",
       available: "Available",
+      updating: "Under Update",
+      updatingBtn: "Under Update",
       comingSoon: "Coming Soon",
       unavailable: "Unavailable",
       priceTba: "To Be Announced",
@@ -119,6 +124,7 @@
       inquireLicensingCta: "Order / Licensing Inquiry",
       paymentInfoTitle: "Payment & Digital Delivery",
       paymentActiveNote: "Processed securely via verified payment gateway.",
+      paymentUpdatingNote: "This software is currently being updated with new improvements. Purchasing is temporarily closed until the update is complete.",
       paymentPendingNote: "Automated gateway checkout (Billplz / BCL, ToyyibPay, CHIP) is being activated. Contact us for direct licensing.",
       deliveryPrefix: "Delivery:",
       metaIdealFor: "Ideal For",
@@ -135,17 +141,17 @@
       id: "stim",
       name: "STiM",
       category: "School Management Software",
-      price: 500,
+      price: 299,
       originalPrice: 1000,
-      discountPercent: 50,
+      discountPercent: 70,
       currency: "RM",
       discountLabel: {
-        ms: "Diskaun 50% · 10 Terawal Sahaja",
-        en: "50% OFF · First 10 Only"
+        ms: "Diskaun 70% · Terhad Sehingga Januari 2027",
+        en: "70% OFF · Limited Until January 2027"
       },
       heroBadge: {
-        ms: "-50% · 10 Terawal Sahaja",
-        en: "-50% · First 10 Only"
+        ms: "-70% · Hingga Jan 2027",
+        en: "-70% · Until Jan 2027"
       },
       screenshot: "assets/products/stim/slide-01.jpg",
       image: "assets/products/stim/slide-01.jpg",
@@ -176,19 +182,22 @@
             "Bina jadual waktu induk, kelas dan guru bebas pertindihan dengan pengesanan konflik masa nyata.",
           longDescription:
             "STiM menyelaraskan agihan 44–46 waktu seminggu, had beban mengajar guru dan subjek serentak (PI/PM, BA/BKD) dalam satu pangkalan data pintar. Fungsi Master Grid Drag & Drop serta ConflictChecker memastikan jadual rasmi sekolah siap tepat tanpa pertindihan.",
-          pricingNote: "Lesen Penuh Sekolah · Harga Asal RM 1,000 (Diskaun 50% · 10 Terawal Sahaja)",
+          pricingNote: "Beli sekali untuk seumur hidup · Harga Asal RM 1,000 (Diskaun RM 299 terhad sehingga Januari 2027)",
           imageAlt: "Paparan STiM School Timetable Manager",
           deliveryMethod: "Pautan akses sistem dan panduan lengkap dihantar terus ke e-mel.",
           compatibility: "Pelayar Web Komputer Meja & Riba",
-          tags: ["Master Grid Drag & Drop", "ConflictChecker Automatik", "Subjek Serentak", "Cetakan A4 Rasmi"],
+          tags: ["Beli Sekali Seumur Hidup", "Sentiasa Dikemaskini", "Master Grid Drag & Drop", "ConflictChecker Automatik"],
           highlights: [
+            "Beli Sekali Untuk Seumur Hidup: Bayaran sekali sahaja tanpa sebarang yuran langganan tahunan.",
+            "Sentiasa Dikemaskini Mengikut Kesesuaian Sekolah: Penambahbaikan berterusan mengikut keperluan semasa sekolah.",
             "Audit Konflik Automatik: Kesan pertindihan waktu guru dan bilik khas secara masa nyata.",
             "Master Grid Drag & Drop: Susun 44–46 waktu mingguan serta subjek serentak dengan pantas.",
             "Kawalan Beban Mengajar: Pantau had waktu harian dan mingguan guru secara adil.",
             "Pusat Cetakan A4 Lengkap: Cetak pek jadual induk, kelas dan individu guru dengan satu klik."
           ],
           deliverables: [
-            "Akses penuh perisian STiM untuk kegunaan rasmi sekolah",
+            "Lesen penuh perisian STiM — beli sekali untuk seumur hidup",
+            "Kemas kini berterusan mengikut kesesuaian dan keperluan semasa sekolah",
             "Pangkalan data guru, kelas, subjek dan kekangan jadual",
             "Modul cetakan rasmi A4 melintang (Master Grid, Kelas & Guru)",
             "Panduan pantas & sokongan teknikal Cikgu Jay Resources"
@@ -202,19 +211,22 @@
             "Build conflict-free master, class, and teacher timetables with real-time clash detection.",
           longDescription:
             "STiM coordinates 44–46 weekly periods, teacher workload limits, and concurrent subjects (PI/PM, electives) in one smart database. Drag & Drop Master Grid and live ConflictChecker deliver accurate, print-ready schedules fast.",
-          pricingNote: "Full School License · Normal Price RM 1,000 (50% OFF · First 10 Only)",
+          pricingNote: "One-time purchase for lifetime access · Normal Price RM 1,000 (RM 299 promo limited until January 2027)",
           imageAlt: "STiM School Timetable Manager interface",
           deliveryMethod: "System access link and setup guide delivered directly via email.",
           compatibility: "Desktop & Laptop Web Browsers",
-          tags: ["Drag & Drop Master Grid", "Live ConflictChecker", "Concurrent Subjects", "Official A4 Print"],
+          tags: ["Lifetime One-Time License", "Continuous School Updates", "Drag & Drop Master Grid", "Live ConflictChecker"],
           highlights: [
+            "One-Time Purchase for Lifetime Access: Pay once for full lifetime use with no recurring fees.",
+            "Continuously Updated for School Needs: Regular improvements tailored to real school operations.",
             "Automated Clash Audit: Detects teacher and room overlaps instantly in real time.",
             "Drag & Drop Master Grid: Organize 44–46 weekly periods and concurrent subjects effortlessly.",
             "Workload Cap Control: Balance daily and weekly teaching quotas fairly across staff.",
             "One-Click A4 Print Pack: Export master grids, class schedules, and teacher timetables."
           ],
           deliverables: [
-            "Full school-wide STiM software license",
+            "Full school-wide STiM software license — one-time purchase for lifetime",
+            "Ongoing updates tailored to school requirements",
             "Integrated teacher, class, subject, and constraint modules",
             "Official landscape A4 print pack generator",
             "Quick-start manual & direct technical support"
@@ -232,12 +244,12 @@
       discountPercent: 57,
       currency: "RM",
       discountLabel: {
-        ms: "Diskaun 57% · 10 Terawal Sahaja",
-        en: "57% OFF · First 10 Only"
+        ms: "Sedang Dikemaskini",
+        en: "Under Update"
       },
       heroBadge: {
-        ms: "-57% · 10 Terawal Sahaja",
-        en: "-57% · First 10 Only"
+        ms: "Sedang Dikemaskini",
+        en: "Under Update"
       },
       screenshot: "assets/products/e-guru-ganti/slide-01.jpg",
       image: "assets/products/e-guru-ganti/slide-01.jpg",
@@ -259,11 +271,11 @@
         { src: "assets/products/e-guru-ganti/slide-13.jpg", caption: { ms: "Penyata Harian Kehadiran & Guru Ganti (PDF)", en: "Daily Attendance & Relief Statement (PDF)" } },
         { src: "assets/products/e-guru-ganti/slide-14.jpg", caption: { ms: "Slip Guru Ganti MMI Mini A4 (3-4 Slip Sehelai)", en: "Mini A4 MMI Relief Slips (3-4 per sheet)" } }
       ],
-      status: "available",
+      status: "updating",
       featured: true,
       isFlagship: false,
       themeVariant: "slate",
-      checkoutUrl: "https://cikgujayresources.bcl.my/form/e-guru-ganti-by-cikgujayresources",
+      checkoutUrl: "",
       supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
       i18n: {
         ms: {
@@ -273,7 +285,7 @@
             "Jana jadual guru ganti harian secara automatik, kawal beban mingguan dan cetak slip MMI dalam beberapa minit.",
           longDescription:
             "e-GGs (e-Guru Ganti Sekolah) memadankan guru tidak hadir dengan guru berkelapangan secara automatik mengikut jadual induk. Dilengkapi mod ganti kecemasan, pemantauan had beban mingguan, penyata kehadiran harian serta cetakan 3–4 slip MMI sehelai.",
-          pricingNote: "Lesen Pengurusan Sekolah · Harga Asal RM 230 (Diskaun 57% · 10 Terawal Sahaja)",
+          pricingNote: "Sedang Dikemaskini · Pembelian ditutup buat sementara waktu",
           imageAlt: "Paparan sistem e-GGs (e-Guru Ganti Sekolah)",
           deliveryMethod: "Pautan akses sistem dan panduan pentadbir dihantar melalui e-mel.",
           compatibility: "Pelayar Web (Komputer, Riba & Tablet)",
@@ -299,7 +311,7 @@
             "Automate daily relief teacher assignments, balance weekly workloads, and print MMI slips in minutes.",
           longDescription:
             "e-GGs (e-Guru Ganti Sekolah) matches absent teachers with available staff automatically from your master schedule. Includes emergency relief mode, weekly workload caps, daily attendance rosters, and 3–4 per-sheet A4 MMI relief slips.",
-          pricingNote: "School Management License · Normal Price RM 230 (57% OFF · First 10 Only)",
+          pricingNote: "Under Update · Purchasing is temporarily closed",
           imageAlt: "e-GGs (e-Guru Ganti Sekolah) relief management system",
           deliveryMethod: "System access link and admin guide delivered directly via email.",
           compatibility: "Modern Web Browsers (Desktop, Laptop & Tablet)",
@@ -329,12 +341,12 @@
       discountPercent: 67,
       currency: "RM",
       discountLabel: {
-        ms: "Diskaun 67% · 10 Terawal Sahaja",
-        en: "67% OFF · First 10 Only"
+        ms: "Sedang Dikemaskini",
+        en: "Under Update"
       },
       heroBadge: {
-        ms: "-67% · 10 Terawal Sahaja",
-        en: "-67% · First 10 Only"
+        ms: "Sedang Dikemaskini",
+        en: "Under Update"
       },
       screenshot: "assets/products/e-opr/slide-01.jpg",
       image: "assets/products/e-opr/slide-01.jpg",
@@ -344,11 +356,11 @@
         { src: "assets/products/e-opr/slide-03.jpg", caption: { ms: "Arkib Laporan Mengikut Unit", en: "Unit-Based OPR Archive" } },
         { src: "assets/products/e-opr/slide-04.jpg", caption: { ms: "Eksport & Cetakan PDF 1 Halaman", en: "1-Page Official PDF Export" } }
       ],
-      status: "available",
+      status: "updating",
       featured: true,
       isFlagship: false,
       themeVariant: "editorial",
-      checkoutUrl: "https://cikgujayresources.bcl.my/form/e-opr-by-cikgujayresources",
+      checkoutUrl: "",
       supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
       i18n: {
         ms: {
@@ -358,7 +370,7 @@
             "Siapkan One Page Report (OPR) A4 rasmi lengkap gambar aktiviti dan bantuan draf AI dalam 5 minit.",
           longDescription:
             "e-OPR menukar maklumat program dan sehingga 6 foto aktiviti terus kepada format One Page Report A4 rasmi yang kemas. Dilengkapi fungsi Jana Draf AI untuk objektif serta penilaian, tema warna mengikut unit sekolah dan eksport PDF satu muka surat penuh.",
-          pricingNote: "Lesen Perisian Digital · Harga Asal RM 150 (Diskaun 67% · 10 Terawal Sahaja)",
+          pricingNote: "Sedang Dikemaskini · Pembelian ditutup buat sementara waktu",
           imageAlt: "Paparan sistem e-OPR One Page Report",
           deliveryMethod: "Pautan akses produk dan panduan pengguna dihantar terus ke e-mel.",
           compatibility: "Pelayar Web (Komputer, Tablet & Telefon Pintar)",
@@ -384,7 +396,7 @@
             "Generate official A4 One Page Reports with auto-framed activity photos and AI drafting in under 5 minutes.",
           longDescription:
             "e-OPR formats program details and up to 6 activity photos directly into a clean official A4 One Page Report. Includes AI draft assistance for objectives and evaluations, unit-specific color themes, and crisp single-page PDF export.",
-          pricingNote: "Digital Software License · Normal Price RM 150 (67% OFF · First 10 Only)",
+          pricingNote: "Under Update · Purchasing is temporarily closed",
           imageAlt: "e-OPR One Page Report generator interface",
           deliveryMethod: "Product access link and user guide sent directly via email.",
           compatibility: "Modern Web Browsers (Desktop, Tablet & Mobile)",
@@ -570,6 +582,7 @@
   }
 
   function hasLiveCheckout(product) {
+    if (product.status !== "available") return false;
     return Boolean(product.checkoutUrl && /^https?:\/\//i.test(product.checkoutUrl.trim()));
   }
 
@@ -577,6 +590,9 @@
     const ui = getUi();
     if (product.status === "coming-soon") {
       return ui.comingSoon;
+    }
+    if (product.status === "updating") {
+      return ui.updating;
     }
     const curr = product.currency || "RM";
     if (typeof product.price === "number" && !Number.isNaN(product.price)) {
@@ -591,6 +607,9 @@
     const lang = getLang();
     if (rawProduct.status === "coming-soon") {
       return `<div class="price-deal-wrap"><span class="price-current">${escapeHtml(ui.comingSoon)}</span></div>`;
+    }
+    if (rawProduct.status === "updating") {
+      return `<div class="price-deal-wrap"><span class="price-current price-current--updating">${escapeHtml(ui.updating)}</span></div>`;
     }
     const curr = rawProduct.currency || "RM";
     if (typeof rawProduct.price === "number" && !Number.isNaN(rawProduct.price)) {
@@ -629,6 +648,7 @@
   function formatStatusLabel(status) {
     const ui = getUi();
     if (status === "available") return ui.available;
+    if (status === "updating") return ui.updating;
     if (status === "coming-soon") return ui.comingSoon;
     return ui.unavailable;
   }
@@ -1180,10 +1200,14 @@
 
     function buildHeroCard(raw, isPrimary) {
       const p = getLocalizedProduct(raw);
+      const ui = getUi();
       const detailsHref = `${getPagePath("product-details.html")}?id=${encodeURIComponent(p.id)}`;
-      const priceHtml = p.originalPrice
-        ? `<span class="hero-preview-card__price-tag"><del>${escapeHtml(p.currency)} ${escapeHtml(p.originalPrice.toLocaleString())}</del> <strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong> <em class="hero-price-off">${escapeHtml(p.heroBadge)}</em></span>`
-        : `<span class="hero-preview-card__price-tag"><strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong></span>`;
+      const priceHtml =
+        p.status === "updating"
+          ? `<span class="hero-preview-card__price-tag"><em class="hero-price-updating">${escapeHtml(ui.updating)}</em></span>`
+          : p.originalPrice
+            ? `<span class="hero-preview-card__price-tag"><del>${escapeHtml(p.currency)} ${escapeHtml(p.originalPrice.toLocaleString())}</del> <strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong> <em class="hero-price-off">${escapeHtml(p.heroBadge)}</em></span>`
+            : `<span class="hero-preview-card__price-tag"><strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong></span>`;
 
       return `
         <article class="hero-preview-card ${isPrimary ? "hero-preview-card--primary" : ""}">
@@ -1237,7 +1261,7 @@
       p.highlights && p.highlights.length
         ? `<ul class="product-card__benefits-list" aria-label="${escapeHtml(ui.keyBenefitsTitle)}">
             ${p.highlights
-              .slice(0, 4)
+              .slice(0, 6)
               .map((h) => `<li class="product-card__benefit-item">${checkIcon}<span>${escapeHtml(h)}</span></li>`)
               .join("")}
            </ul>`
@@ -1307,6 +1331,7 @@
     const ui = getUi();
     const base = getBasePath();
     const isSoon = p.status === "coming-soon";
+    const isUpdating = p.status === "updating";
     const imageSrc = base + p.image;
     const detailsHref = `${getPagePath("product-details.html")}?id=${encodeURIComponent(p.id)}`;
     const notifyHref = `${getPagePath("contact.html")}?topic=notify`;
@@ -1314,7 +1339,9 @@
     const statusLabel = formatStatusLabel(p.status);
     const statusClass = isSoon
       ? "product-card__status--coming-soon"
-      : "product-card__status--available";
+      : isUpdating
+        ? "product-card__status--updating"
+        : "product-card__status--available";
     const liveCheckout = hasLiveCheckout(rawProduct);
 
     const checkIcon = `
@@ -1352,6 +1379,13 @@
     if (isSoon) {
       actionsHtml = `
         <a href="${escapeHtml(notifyHref)}" class="btn btn--outline btn--sm btn--full">${escapeHtml(ui.notifyMe)}</a>
+      `;
+    } else if (isUpdating) {
+      actionsHtml = `
+        <div class="product-card__actions product-card__actions--dual">
+          <a href="${escapeHtml(detailsHref)}" class="btn btn--outline btn--sm">${escapeHtml(ui.viewDetails)}</a>
+          <button type="button" class="btn btn--disabled btn--sm" disabled aria-disabled="true">${escapeHtml(ui.updatingBtn)}</button>
+        </div>
       `;
     } else if (liveCheckout) {
       actionsHtml = `
@@ -1393,7 +1427,7 @@
           ${benefitsHtml}
           <div class="product-card__footer">
             <div class="product-card__pricing">
-              <span class="product-card__price-label">${escapeHtml(isSoon ? ui.statusLabel : ui.priceLabel)}</span>
+              <span class="product-card__price-label">${escapeHtml(isSoon || isUpdating ? ui.statusLabel : ui.priceLabel)}</span>
               ${priceDisplayHtml}
             </div>
             ${actionsHtml}
@@ -1548,17 +1582,17 @@
       const isUnfiltered = activeCategory === "All" && !normalizedQuery;
       if (config.editorialShowcase && isUnfiltered) {
         const flagship = matched.find((p) => p.isFlagship && p.status === "available");
-        const secondaryAvailable = matched.filter(
-          (p) => p !== flagship && p.status === "available"
+        const secondaryItems = matched.filter(
+          (p) => p !== flagship && p.status !== "coming-soon"
         );
         const upcomingItems = matched.filter((p) => p.status === "coming-soon");
 
         gridEl.innerHTML = `
           ${flagship ? renderFlagshipCard(flagship) : ""}
           ${
-            secondaryAvailable.length
+            secondaryItems.length
               ? `<div class="product-pair-grid">
-                  ${secondaryAvailable.map((item) => renderStandardProductCard(item)).join("")}
+                  ${secondaryItems.map((item) => renderStandardProductCard(item)).join("")}
                  </div>`
               : ""
           }
@@ -1567,12 +1601,12 @@
         return;
       }
 
-      const availableMatched = matched.filter((p) => p.status === "available");
+      const activeMatched = matched.filter((p) => p.status !== "coming-soon");
       const upcomingMatched = matched.filter((p) => p.status === "coming-soon");
 
       gridEl.innerHTML = `
         <div class="product-pair-grid">
-          ${availableMatched.map((item) => renderStandardProductCard(item)).join("")}
+          ${activeMatched.map((item) => renderStandardProductCard(item)).join("")}
         </div>
         ${upcomingMatched.map((item) => renderUpcomingBanner(item)).join("")}
       `;
@@ -1647,6 +1681,7 @@
     if (heroLead) heroLead.textContent = p.description;
 
     const priceDisplayHtml = formatPriceDisplay(rawProduct);
+    const isUpdating = rawProduct.status === "updating";
     const liveCheckout = hasLiveCheckout(rawProduct);
     const contactInquiryHref = `${getPagePath("contact.html")}?product=${encodeURIComponent(p.id)}`;
 
@@ -1664,8 +1699,14 @@
       .map((item) => `<li class="pdp-feature-item">${checkIcon}<span>${escapeHtml(item)}</span></li>`)
       .join("");
 
-    const primaryCheckoutActionHtml = liveCheckout
+    const primaryCheckoutActionHtml = isUpdating
       ? `
+        <button type="button" class="btn btn--disabled btn--full" disabled aria-disabled="true">
+          ${escapeHtml(ui.updatingBtn)}
+        </button>
+      `
+      : liveCheckout
+        ? `
         <a href="${escapeHtml(rawProduct.checkoutUrl.trim())}" class="btn btn--navy btn--full">
           ${escapeHtml(ui.checkoutActiveCta)}
         </a>
@@ -1673,7 +1714,7 @@
           ${escapeHtml(ui.inquireLicensingCta)}
         </a>
       `
-      : `
+        : `
         <a href="${escapeHtml(contactInquiryHref)}" class="btn btn--navy btn--full">
           ${escapeHtml(ui.inquireLicensingCta)}
         </a>
@@ -1726,7 +1767,7 @@
         <aside class="pdp-checkout-card" aria-label="Product licensing">
           <div class="pdp-category-row">
             <span class="product-card__category">${escapeHtml(p.categoryLabel)}</span>
-            <span class="product-card__status product-card__status--available">
+            <span class="product-card__status ${isUpdating ? "product-card__status--updating" : "product-card__status--available"}">
               ${escapeHtml(formatStatusLabel(p.status))}
             </span>
           </div>
@@ -1736,7 +1777,7 @@
           <p class="pdp-summary">${escapeHtml(p.description)}</p>
 
           <div class="pdp-price-box">
-            <span class="pdp-price-box__label">${escapeHtml(ui.priceLabel)}</span>
+            <span class="pdp-price-box__label">${escapeHtml(isUpdating ? ui.statusLabel : ui.priceLabel)}</span>
             <div class="pdp-price-box__amount">${priceDisplayHtml}</div>
             <p class="pdp-price-box__note">${escapeHtml(p.pricingNote)}</p>
           </div>
@@ -1747,7 +1788,7 @@
 
           <div class="pdp-payment-notice" role="status">
             <strong>${escapeHtml(ui.paymentInfoTitle)}</strong>
-            ${escapeHtml(liveCheckout ? ui.paymentActiveNote : ui.paymentPendingNote)}
+            ${escapeHtml(isUpdating ? ui.paymentUpdatingNote : (liveCheckout ? ui.paymentActiveNote : ui.paymentPendingNote))}
             <br /><br />
             <span><strong>${escapeHtml(ui.deliveryPrefix)}</strong> ${escapeHtml(p.deliveryMethod)}</span>
           </div>
@@ -1778,7 +1819,7 @@
     const relatedGrid = document.getElementById("pdp-related-grid");
     if (relatedGrid) {
       const others = products.filter(
-        (item) => item.id !== rawProduct.id && item.status === "available"
+        (item) => item.id !== rawProduct.id && item.status !== "coming-soon"
       );
       relatedGrid.innerHTML = others.map((item) => renderStandardProductCard(item)).join("");
     }

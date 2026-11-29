@@ -509,6 +509,28 @@
       font-weight: 800;
     }
 
+    .tag-badge--updating {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+      font-weight: 800;
+    }
+
+    .btn-disabled {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      background: #E2E8F0;
+      color: #64748B;
+      border: 1px solid #CBD5E1;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: not-allowed;
+      pointer-events: none;
+      opacity: 0.9;
+      text-align: center;
+    }
+
     .product-title {
       font-family: var(--font-heading);
       font-size: 1.65rem;
@@ -1032,21 +1054,29 @@
             <div>
               <div class="badge-wrap">
                 <span class="tag-badge tag-badge--flagship" data-i18n="flagshipBadge">Perisian Utama</span>
-                <span class="tag-badge tag-badge--discount" data-i18n="stimDiscountBadge">-50% · 10 Terawal Sahaja</span>
+                <span class="tag-badge tag-badge--discount" data-i18n="stimDiscountBadge">-70% · Terhad Hingga Jan 2027</span>
               </div>
               <h3 class="product-title">STiM — School Timetable Manager</h3>
               <p class="product-subtitle" data-i18n="stimSub">Penyusunan Jadual Waktu Induk, Kelas & Guru Bebas Pertindihan</p>
 
               <div class="price-box">
-                <div class="price-current">RM 500</div>
+                <div class="price-current">RM 299</div>
                 <div class="price-original">RM 1,000</div>
-                <div class="price-quota" data-i18n="quotaLabel">Diskaun 50% · 10 Terawal Sahaja</div>
+                <div class="price-quota" data-i18n="quotaLabel">Diskaun 70% · Terhad Sehingga Januari 2027</div>
               </div>
             </div>
 
             <div>
               <div class="benefits-title" data-i18n="benefitsTitle">Kelebihan Utama:</div>
               <ul class="benefits-list">
+                <li class="benefits-item">
+                  <svg class="benefits-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  <span data-i18n="stimB5"><strong>Beli Sekali Untuk Seumur Hidup:</strong> Bayaran sekali sahaja tanpa sebarang yuran langganan tahunan.</span>
+                </li>
+                <li class="benefits-item">
+                  <svg class="benefits-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                  <span data-i18n="stimB6"><strong>Sentiasa Dikemaskini Mengikut Kesesuaian Sekolah:</strong> Penambahbaikan berterusan mengikut keperluan semasa sekolah.</span>
+                </li>
                 <li class="benefits-item">
                   <svg class="benefits-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                   <span data-i18n="stimB1"><strong>Audit Konflik Automatik:</strong> Kesan pertindihan waktu guru dan bilik khas secara masa nyata.</span>
@@ -1074,7 +1104,7 @@
 
               <div class="cta-area">
                 <a href="https://cikgujayresources.bcl.my/form/stim-school-time-manager-bycikgujayresources" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn-buy">
-                  <span data-i18n="btnBuy">Beli Sekarang (RM 500)</span> ➔
+                  <span data-i18n="btnBuy">Beli Sekarang (RM 299)</span> ➔
                 </a>
               </div>
             </div>
@@ -1164,15 +1194,14 @@
           <div class="details-col">
             <div>
               <div class="badge-wrap">
-                <span class="tag-badge tag-badge--discount" data-i18n="eggsDiscountBadge">-57% · 10 Terawal Sahaja</span>
+                <span class="tag-badge tag-badge--updating" data-i18n="updatingBadge">Sedang Dikemaskini</span>
               </div>
               <h3 class="product-title">e-GGs (e-Guru Ganti Sekolah)</h3>
               <p class="product-subtitle" data-i18n="eggsSub">Pengurusan Jadual Guru Ganti Pantas, Statistik & Slip MMI</p>
 
               <div class="price-box">
-                <div class="price-current">RM 100</div>
-                <div class="price-original">RM 230</div>
-                <div class="price-quota" data-i18n="eggsQuotaLabel">Diskaun 57% · 10 Terawal Sahaja</div>
+                <div class="price-current" style="font-size: 1.25rem; color: #B45309;" data-i18n="updatingBadge">Sedang Dikemaskini</div>
+                <div class="price-quota" data-i18n="updatingQuota">Pembelian ditutup sementara</div>
               </div>
             </div>
 
@@ -1219,9 +1248,9 @@
               </div>
 
               <div class="cta-area">
-                <a href="https://cikgujayresources.bcl.my/form/e-guru-ganti-by-cikgujayresources" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn-buy">
-                  <span data-i18n="btnBuyEggs">Beli Sekarang (RM 100)</span> ➔
-                </a>
+                <button type="button" class="btn btn-disabled" disabled aria-disabled="true">
+                  <span data-i18n="btnUpdating">Sedang Dikemaskini</span>
+                </button>
               </div>
             </div>
           </div>
@@ -1270,15 +1299,14 @@
           <div class="details-col">
             <div>
               <div class="badge-wrap">
-                <span class="tag-badge tag-badge--discount" data-i18n="eoprDiscountBadge">-67% · 10 Terawal Sahaja</span>
+                <span class="tag-badge tag-badge--updating" data-i18n="updatingBadge">Sedang Dikemaskini</span>
               </div>
               <h3 class="product-title">e-OPR (One Page Report)</h3>
               <p class="product-subtitle" data-i18n="eoprSub">Penjana Laporan Program Satu Muka Surat Rasmi A4 Berbantu AI</p>
 
               <div class="price-box">
-                <div class="price-current">RM 50</div>
-                <div class="price-original">RM 150</div>
-                <div class="price-quota" data-i18n="eoprQuotaLabel">Diskaun 67% · 10 Terawal Sahaja</div>
+                <div class="price-current" style="font-size: 1.25rem; color: #B45309;" data-i18n="updatingBadge">Sedang Dikemaskini</div>
+                <div class="price-quota" data-i18n="updatingQuota">Pembelian ditutup sementara</div>
               </div>
             </div>
 
@@ -1311,9 +1339,9 @@
               </div>
 
               <div class="cta-area">
-                <a href="https://cikgujayresources.bcl.my/form/e-opr-by-cikgujayresources" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn-buy">
-                  <span data-i18n="btnBuyEopr">Beli Sekarang (RM 50)</span> ➔
-                </a>
+                <button type="button" class="btn btn-disabled" disabled aria-disabled="true">
+                  <span data-i18n="btnUpdating">Sedang Dikemaskini</span>
+                </button>
               </div>
             </div>
           </div>
@@ -1623,34 +1651,33 @@
         prodTitle: 'Sistem Pengurusan & Automasi Rasmi',
         prodSubtitle: 'Penyelesaian digital siap guna dengan paparan sebenar berhakcipta dan tawaran harga pengenalan terhad.',
         flagshipBadge: 'Perisian Utama',
-        stimDiscountBadge: '-50% · 10 Terawal Sahaja',
+        stimDiscountBadge: '-70% · Terhad Hingga Jan 2027',
         stimSub: 'Penyusunan Jadual Waktu Induk, Kelas & Guru Bebas Pertindihan',
-        quotaLabel: 'Diskaun 50% · 10 Terawal Sahaja',
+        quotaLabel: 'Diskaun 70% · Terhad Sehingga Januari 2027',
         benefitsTitle: 'Kelebihan Utama:',
+        stimB5: '<strong>Beli Sekali Untuk Seumur Hidup:</strong> Bayaran sekali sahaja tanpa sebarang yuran langganan tahunan.',
+        stimB6: '<strong>Sentiasa Dikemaskini Mengikut Kesesuaian Sekolah:</strong> Penambahbaikan berterusan mengikut keperluan semasa sekolah.',
         stimB1: '<strong>Audit Konflik Automatik:</strong> Kesan pertindihan waktu guru dan bilik khas secara masa nyata.',
         stimB2: '<strong>Master Grid Drag & Drop:</strong> Susun 44–46 waktu mingguan serta subjek serentak dengan mudah.',
         stimB3: '<strong>Kawalan Beban Mengajar:</strong> Pantau had waktu harian dan mingguan guru secara adil dan tepat.',
         stimB4: '<strong>Pusat Cetakan Rasmi A4:</strong> Eksport pek jadual induk, kelas dan individu dengan satu klik.',
         stimTarget: '<strong>Sesuai Untuk:</strong> PK Pentadbiran & Penyelaras Jadual Waktu Sekolah',
-        btnBuy: 'Beli Sekarang (RM 500)',
-        eggsDiscountBadge: '-57% · 10 Terawal Sahaja',
+        btnBuy: 'Beli Sekarang (RM 299)',
+        updatingBadge: 'Sedang Dikemaskini',
+        updatingQuota: 'Pembelian ditutup sementara',
+        btnUpdating: 'Sedang Dikemaskini',
         eggsSub: 'Pengurusan Jadual Guru Ganti Pantas, Statistik & Slip MMI',
-        eggsQuotaLabel: 'Diskaun 57% · 10 Terawal Sahaja',
         eggsB1: '<strong>Padanan Waktu Luang:</strong> Agih guru ganti secara automatik tanpa pertindihan jadual asal.',
         eggsB2: '<strong>Kawalan Beban Adil:</strong> Pantau kekerapan relief mingguan supaya agihan sentiasa seimbang.',
         eggsB3: '<strong>Mod Ganti Kecemasan:</strong> Rekod dan ubah kehadiran guru saat akhir dengan beberapa klik.',
         eggsB4: '<strong>Slip MMI Mini & PDF:</strong> Cetak slip MMI bersaiz mini dan dokumen audit bulanan sedia fail.',
         eggsTarget: '<strong>Sesuai Untuk:</strong> PK Pentadbiran, Penyelaras Relief & Guru Bertugas Harian',
-        btnBuyEggs: 'Beli Sekarang (RM 100)',
-        eoprDiscountBadge: '-67% · 10 Terawal Sahaja',
         eoprSub: 'Penjana Laporan Program Satu Muka Surat Rasmi A4 Berbantu AI',
-        eoprQuotaLabel: 'Diskaun 67% · 10 Terawal Sahaja',
         eoprB1: '<strong>Bantuan Jana Draf AI:</strong> Rangka objektif, ringkasan aktiviti dan impak program dalam saat.',
         eoprB2: '<strong>Grid 6 Foto Automatik:</strong> Susunan gambar kemas dan simetri tanpa masalah teks herot.',
         eoprB3: '<strong>Tema Unit Sekolah:</strong> Sedia warna rasmi Pentadbiran, Kurikulum, HEM, Koko & Panitia.',
         eoprB4: '<strong>PDF 1 Halaman Siap Tandatangan:</strong> Format standard lengkap ruang tandatangan pengesahan.',
         eoprTarget: '<strong>Sesuai Untuk:</strong> Setiausaha Program, Ketua Panitia & Semua Guru Sekolah',
-        btnBuyEopr: 'Beli Sekarang (RM 50)',
         aboutTag: 'Tentang Kami',
         aboutTitle: 'Smarter Tools. Better Teaching.',
         aboutDesc: 'Cikgu Jay Resources komited menghasilkan perisian pengurusan dan automasi praktikal yang menyelesaikan masalah harian pentadbiran sekolah di Malaysia.',
@@ -1691,34 +1718,33 @@
         prodTitle: 'Official Management & Automation Software',
         prodSubtitle: 'Production-ready digital solutions featuring verified screenshot galleries and introductory pricing.',
         flagshipBadge: 'Flagship Suite',
-        stimDiscountBadge: '-50% · First 10 Only',
+        stimDiscountBadge: '-70% · Limited Until Jan 2027',
         stimSub: 'Clash-Free Master, Class & Teacher Timetable Coordination',
-        quotaLabel: '50% OFF · First 10 Only',
+        quotaLabel: '70% OFF · Limited Until January 2027',
         benefitsTitle: 'Key Advantages:',
+        stimB5: '<strong>One-Time Purchase for Lifetime:</strong> Pay once for lifetime access with zero annual subscription fees.',
+        stimB6: '<strong>Continuously Updated for School Needs:</strong> Regular updates tailored to real school operations.',
         stimB1: '<strong>Automated Clash Audit:</strong> Detects teacher and room overlaps instantly in real time.',
         stimB2: '<strong>Drag & Drop Master Grid:</strong> Organize 44–46 weekly periods and concurrent subjects effortlessly.',
         stimB3: '<strong>Workload Cap Control:</strong> Balance daily and weekly teaching quotas fairly across staff.',
         stimB4: '<strong>One-Click A4 Print Pack:</strong> Export master grids, class schedules, and teacher timetables.',
         stimTarget: '<strong>Ideal For:</strong> Senior Assistants (Admin) & Timetable Coordinators',
-        btnBuy: 'Buy Now (RM 500)',
-        eggsDiscountBadge: '-57% · First 10 Only',
+        btnBuy: 'Buy Now (RM 299)',
+        updatingBadge: 'Under Update',
+        updatingQuota: 'Purchasing temporarily closed',
+        btnUpdating: 'Under Update',
         eggsSub: 'Automated Relief Matching, Weekly Analytics & MMI Slips',
-        eggsQuotaLabel: '57% OFF · First 10 Only',
         eggsB1: '<strong>Smart Free-Period Matching:</strong> Assigns available teachers instantly with zero clashes.',
         eggsB2: '<strong>Fair Workload Tracking:</strong> Monitors weekly relief caps so duties stay balanced.',
         eggsB3: '<strong>Emergency Relief Action:</strong> Handle last-minute teacher absences in seconds.',
         eggsB4: '<strong>MMI Slips & PDF Reports:</strong> Print mini A4 slips, daily rosters, and monthly audits.',
         eggsTarget: '<strong>Ideal For:</strong> Senior Assistants (Admin), Relief Coordinators & Duty Teachers',
-        btnBuyEggs: 'Buy Now (RM 100)',
-        eoprDiscountBadge: '-67% · First 10 Only',
         eoprSub: 'Official A4 One Page Report Generator with AI Draft Assistance',
-        eoprQuotaLabel: '67% OFF · First 10 Only',
         eoprB1: '<strong>AI Draft Generation:</strong> Draft objectives, activities, constraints, and improvements in seconds.',
         eoprB2: '<strong>Auto 6-Photo Grid:</strong> Frames activity photos cleanly with zero table overflow.',
         eoprB3: '<strong>Multi-Unit Themes:</strong> Ready templates for Admin, Academic, Student Affairs, Co-Curriculum & Panels.',
         eoprB4: '<strong>1-Page Official PDF:</strong> Complete with verification signature blocks for school filing.',
         eoprTarget: '<strong>Ideal For:</strong> Program Secretaries, Panel Heads & All Teachers',
-        btnBuyEopr: 'Buy Now (RM 50)',
         aboutTag: 'About Us',
         aboutTitle: 'Smarter Tools. Better Teaching.',
         aboutDesc: 'Cikgu Jay Resources designs practical digital automation tools that solve everyday administrative pain points in Malaysian schools.',

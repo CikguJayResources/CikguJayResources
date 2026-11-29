@@ -93,7 +93,7 @@
       "video.h2": "<strong>Kawalan Had Beban Mingguan:</strong> Pengiraan pintar waktu ganti bagi memastikan beban seimbang antara guru.",
       "video.h3": "<strong>Jadual & Roster Lengkap:</strong> Status guru mengikut kelas, jadual persendirian guru dan roster kehadiran harian.",
       "video.h4": "<strong>Cetak Slip MMI & PDF Sedia Guna:</strong> Format slip mini A4 (3–4 keping sehelai) dan penyata kehadiran untuk edaran pagi.",
-      "video.ctaBuy": "Dapatkan e-GGs Sekarang (RM 100)",
+      "video.ctaBuy": "Sedang Dikemaskini",
       "video.ctaDetails": "Ketahui Butiran Penuh e-GGs",
 
       /* Section: Built for Better School Management */
@@ -173,7 +173,7 @@
 
       /* Section I: CTA */
       "cta.title": "Urus Sekolah Dengan Lebih Pantas Hari Ini.",
-      "cta.desc": "Dapatkan STiM, e-GGs (e-Guru Ganti Sekolah) dan e-OPR pada harga promosi 10 terawal sahaja.",
+      "cta.desc": "Dapatkan STiM pada harga diskaun RM 299 (harga asal RM 1,000) — beli sekali untuk seumur hidup, terhad sehingga Januari 2027.",
       "cta.btn": "Lihat Semua Produk",
 
       /* Section J: Footer */
@@ -361,7 +361,7 @@
       "video.h2": "<strong>Weekly Workload Cap:</strong> Smart calculation ensuring relief duty hours remain fair and balanced across staff.",
       "video.h3": "<strong>Master Grid & Daily Rosters:</strong> Class-by-class teacher status, individual duty timetables, and daily attendance logs.",
       "video.h4": "<strong>Print MMI Slips & Official PDFs:</strong> Ready-to-cut A4 mini slips (3–4 per sheet) and audit-ready attendance statements.",
-      "video.ctaBuy": "Get e-GGs Now (RM 100)",
+      "video.ctaBuy": "Under Update",
       "video.ctaDetails": "Explore Full e-GGs Details",
 
       /* Section: Built for Better School Management */
@@ -441,7 +441,7 @@
 
       /* Section I: CTA */
       "cta.title": "Run Your School Workflows Faster Today.",
-      "cta.desc": "Get STiM, e-GGs (e-Guru Ganti Sekolah), and e-OPR at special first-10 promotional pricing.",
+      "cta.desc": "Get STiM at the discounted price of RM 299 (normal price RM 1,000) — one-time purchase for lifetime access, limited until January 2027.",
       "cta.btn": "Explore All Products",
 
       /* Section J: Footer */
