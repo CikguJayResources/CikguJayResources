@@ -531,6 +531,96 @@
       text-align: center;
     }
 
+    .demo-spotlight {
+      position: relative;
+      margin: 18px 0 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 92% 14%, rgba(0, 242, 169, 0.24) 0%, rgba(0, 242, 169, 0) 54%),
+        linear-gradient(135deg, #0D1B34 0%, #13284A 60%, #0E3340 100%);
+      border: 1.5px solid rgba(52, 245, 181, 0.55);
+      box-shadow: 0 12px 26px -8px rgba(10, 25, 47, 0.3);
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .demo-spotlight__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(52, 245, 181, 0.16);
+      border: 1px solid rgba(52, 245, 181, 0.48);
+      color: #6EFFCD;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .demo-spotlight__title {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin: 0 0 4px;
+    }
+
+    .demo-spotlight__desc {
+      font-size: 0.84rem;
+      color: #CBD5E1;
+      line-height: 1.48;
+      margin: 0 0 12px;
+    }
+
+    .btn-demo-bright {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #52FFBE 0%, #10E89A 48%, #00C882 100%);
+      color: #052016;
+      font-family: var(--font-heading);
+      font-size: 0.94rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1.5px solid #A7FFD9;
+      box-shadow: 0 8px 22px -4px rgba(16, 232, 154, 0.58), 0 0 18px rgba(82, 255, 190, 0.3);
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-demo-bright:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 30px -4px rgba(16, 232, 154, 0.72), 0 0 24px rgba(82, 255, 190, 0.45);
+    }
+
+    .btn-demo-bright__pill {
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: #052016;
+      color: #52FFBE;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .demo-spotlight__note {
+      margin: 8px 0 0;
+      font-size: 0.75rem;
+      color: #94A3B8;
+      text-align: center;
+    }
+
     .product-title {
       font-family: var(--font-heading);
       font-size: 1.65rem;
@@ -1102,6 +1192,19 @@
                 <span data-i18n="stimTarget"><strong>Sesuai Untuk:</strong> PK Pentadbiran & Penyelaras Jadual Waktu Sekolah</span>
               </div>
 
+              <!-- STiM Demo Version Bright CTA -->
+              <div class="demo-spotlight">
+                <div class="demo-spotlight__badge" data-i18n="demoBadge">✨ Cuba Percuma · Versi Demo Rasmi</div>
+                <div class="demo-spotlight__title" data-i18n="demoTitle">Cuba STiM — Demo Version Secara Percuma!</div>
+                <p class="demo-spotlight__desc" data-i18n="demoDesc">Uji antaramuka dan fungsi sebenar STiM terus di komputer anda sebelum membeli lesen penuh.</p>
+                <a href="https://drive.google.com/drive/folders/1BQvZ1HqFFkTlLWcPjMuRIpewvRudAHbI?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-demo-bright">
+                  <span>⬇</span>
+                  <span data-i18n="demoBtn">DAPATKAN STiM DEMO</span>
+                  <span class="btn-demo-bright__pill" data-i18n="demoFreeTag">PERCUMA</span>
+                </a>
+                <p class="demo-spotlight__note" data-i18n="demoNote">✓ Akses terus Google Drive · Muat turun pantas tanpa daftar</p>
+              </div>
+
               <div class="cta-area">
                 <a href="https://cikgujayresources.bcl.my/form/stim-school-time-manager-bycikgujayresources" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn-buy">
                   <span data-i18n="btnBuy">Beli Sekarang (RM 299)</span> ➔
@@ -1662,6 +1765,12 @@
         stimB3: '<strong>Kawalan Beban Mengajar:</strong> Pantau had waktu harian dan mingguan guru secara adil dan tepat.',
         stimB4: '<strong>Pusat Cetakan Rasmi A4:</strong> Eksport pek jadual induk, kelas dan individu dengan satu klik.',
         stimTarget: '<strong>Sesuai Untuk:</strong> PK Pentadbiran & Penyelaras Jadual Waktu Sekolah',
+        demoBadge: '✨ Cuba Percuma · Versi Demo Rasmi',
+        demoTitle: 'Cuba STiM — Demo Version Secara Percuma!',
+        demoDesc: 'Uji antaramuka dan fungsi sebenar STiM terus di komputer anda sebelum membeli lesen penuh.',
+        demoBtn: 'DAPATKAN STiM DEMO',
+        demoFreeTag: 'PERCUMA',
+        demoNote: '✓ Akses terus Google Drive · Muat turun pantas tanpa daftar',
         btnBuy: 'Beli Sekarang (RM 299)',
         updatingBadge: 'Sedang Dikemaskini',
         updatingQuota: 'Pembelian ditutup sementara',
@@ -1729,6 +1838,12 @@
         stimB3: '<strong>Workload Cap Control:</strong> Balance daily and weekly teaching quotas fairly across staff.',
         stimB4: '<strong>One-Click A4 Print Pack:</strong> Export master grids, class schedules, and teacher timetables.',
         stimTarget: '<strong>Ideal For:</strong> Senior Assistants (Admin) & Timetable Coordinators',
+        demoBadge: '✨ Try Free · Official Demo Version',
+        demoTitle: 'Try STiM — Demo Version for Free!',
+        demoDesc: 'Test the real STiM interface and workflow on your computer before purchasing the full license.',
+        demoBtn: 'GET STiM DEMO',
+        demoFreeTag: 'FREE',
+        demoNote: '✓ Direct Google Drive access · Instant download, no sign-up',
         btnBuy: 'Buy Now (RM 299)',
         updatingBadge: 'Under Update',
         updatingQuota: 'Purchasing temporarily closed',

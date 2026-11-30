@@ -83,7 +83,13 @@
       metaGateways: "Gerbang Bayaran",
       relatedIndex: "Perisian Lain",
       relatedTitle: "Terokai Produk Lain",
-      flagshipBadge: "Perisian Utama"
+      flagshipBadge: "Perisian Utama",
+      demoBadge: "Cuba Percuma · Versi Demo Rasmi",
+      demoTitle: "Cuba STiM — Demo Version Secara Percuma!",
+      demoDesc: "Uji antaramuka dan fungsi sebenar STiM terus di komputer anda sebelum membeli lesen penuh.",
+      demoBtn: "DAPATKAN STiM DEMO",
+      demoFreeTag: "PERCUMA",
+      demoNote: "Akses terus Google Drive · Muat turun pantas tanpa daftar"
     },
     en: {
       allCategories: "All",
@@ -132,7 +138,13 @@
       metaGateways: "Gateways",
       relatedIndex: "More Software",
       relatedTitle: "Explore Other Products",
-      flagshipBadge: "Flagship Suite"
+      flagshipBadge: "Flagship Suite",
+      demoBadge: "Try Free · Official Demo Version",
+      demoTitle: "Try STiM — Demo Version for Free!",
+      demoDesc: "Test the real STiM interface and workflow on your computer before purchasing the full license.",
+      demoBtn: "GET STiM DEMO",
+      demoFreeTag: "FREE",
+      demoNote: "Direct Google Drive access · Instant download, no sign-up"
     }
   };
 
@@ -172,6 +184,7 @@
       featured: true,
       isFlagship: true,
       themeVariant: "navy",
+      demoUrl: "https://drive.google.com/drive/folders/1BQvZ1HqFFkTlLWcPjMuRIpewvRudAHbI?usp=sharing",
       checkoutUrl: "https://cikgujayresources.bcl.my/form/stim-school-time-manager-bycikgujayresources",
       supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
       i18n: {
@@ -1244,6 +1257,43 @@
      Distinct Product Card & Editorial Showcase Renderers
      -------------------------------------------------------------------------- */
 
+  function renderDemoSpotlight(rawProduct, compact) {
+    if (!rawProduct || !rawProduct.demoUrl) return "";
+    const ui = getUi();
+    return `
+      <div class="demo-spotlight ${compact ? "demo-spotlight--compact" : ""}">
+        <div class="demo-spotlight__top">
+          <span class="demo-spotlight__badge">
+            <span class="demo-spotlight__dot" aria-hidden="true"></span>
+            <span>${escapeHtml(ui.demoBadge)}</span>
+          </span>
+        </div>
+        <h4 class="demo-spotlight__title">${escapeHtml(ui.demoTitle)}</h4>
+        <p class="demo-spotlight__desc">${escapeHtml(ui.demoDesc)}</p>
+        <a
+          href="${escapeHtml(rawProduct.demoUrl.trim())}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn--demo-bright"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>${escapeHtml(ui.demoBtn)}</span>
+          <span class="btn--demo-bright__pill">${escapeHtml(ui.demoFreeTag)}</span>
+        </a>
+        <p class="demo-spotlight__note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>${escapeHtml(ui.demoNote)}</span>
+        </p>
+      </div>
+    `;
+  }
+
   function renderFlagshipCard(rawProduct) {
     const p = getLocalizedProduct(rawProduct);
     const ui = getUi();
@@ -1307,6 +1357,7 @@
             </div>
 
             ${benefitsHtml}
+            ${renderDemoSpotlight(rawProduct, false)}
           </div>
 
           <div class="product-flagship__bottom">
@@ -1425,6 +1476,7 @@
           <p class="product-card__desc">${escapeHtml(p.description)}</p>
           ${targetHtml}
           ${benefitsHtml}
+          ${renderDemoSpotlight(rawProduct, true)}
           <div class="product-card__footer">
             <div class="product-card__pricing">
               <span class="product-card__price-label">${escapeHtml(isSoon || isUpdating ? ui.statusLabel : ui.priceLabel)}</span>
@@ -1783,6 +1835,7 @@
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            ${renderDemoSpotlight(rawProduct, true)}
             ${primaryCheckoutActionHtml}
           </div>
 
