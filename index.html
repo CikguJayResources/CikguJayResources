@@ -428,7 +428,7 @@
         <div class="video-showcase-grid reveal">
           <!-- Video Frame Column -->
           <div class="video-frame-container">
-            <div class="video-frame-card" id="video-frame-card">
+            <div class="video-frame-card is-paused" id="video-frame-card">
               <!-- Live Indicator Badge -->
               <span class="video-badge-pill" id="video-badge-tag">
                 <span class="video-badge-pill__dot" aria-hidden="true"></span>
@@ -471,12 +471,14 @@
                 id="eggs-video-player"
                 class="video-element"
                 controls
+                autoplay
                 muted
                 loop
                 playsinline
                 webkit-playsinline
                 preload="auto"
                 poster="assets/videos/eggs-video-poster.jpg"
+                src="assets/videos/eggs-preview.mp4"
               >
                 <source src="assets/videos/eggs-preview.mp4" type="video/mp4" />
                 Pelayar anda tidak menyokong format video HTML5. Sila gunakan pelayar moden seperti Google Chrome atau Microsoft Edge.

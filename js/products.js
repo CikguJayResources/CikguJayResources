@@ -1797,20 +1797,85 @@
 
             ${
               rawProduct.videoUrl
-                ? `
+                ? (function () {
+                    const base = getBasePath();
+                    const resolvedVideo = /^https?:\/\//i.test(rawProduct.videoUrl)
+                      ? rawProduct.videoUrl
+                      : base + rawProduct.videoUrl;
+                    const resolvedPoster = rawProduct.videoPoster
+                      ? (/^https?:\/\//i.test(rawProduct.videoPoster)
+                          ? rawProduct.videoPoster
+                          : base + rawProduct.videoPoster)
+                      : "";
+                    const isEn = getLang() === "en";
+                    const vTitle = isEn
+                      ? "Watch System Demonstration (2 Minutes)"
+                      : "Tonton Demonstrasi Sistem (2 Minit)";
+                    const vLead = isEn
+                      ? "See the real interface and daily relief workflow in action below — always available to preview even during updates."
+                      : "Saksikan demonstrasi fungsi sebenar antaramuka dan aliran kerja sistem dalam video penuh di bawah.";
+                    const vUnmute = isEn ? "Turn On Sound" : "Hidupkan Suara";
+                    const vMute = isEn ? "Mute" : "Senyapkan";
+                    const vPlayLabel = isEn ? "Click to Play / Resume" : "Klik Untuk Main / Sambung";
+                    return `
               <div class="pdp-video-section">
                 <div class="pdp-video-header">
-                  <h2 class="pdp-video-title">Tonton Demonstrasi Sistem (2 Minit)</h2>
-                  <p class="pdp-video-lead">Saksikan demonstrasi fungsi sebenar antaramuka dan aliran kerja sistem dalam video penuh di bawah.</p>
+                  <h2 class="pdp-video-title">${escapeHtml(vTitle)}</h2>
+                  <p class="pdp-video-lead">${escapeHtml(vLead)}</p>
                 </div>
-                <div class="video-frame-card">
-                  <video class="video-element" controls muted loop playsinline webkit-playsinline preload="auto" poster="${escapeHtml(rawProduct.videoPoster || '')}" style="cursor:pointer;">
-                    <source src="${escapeHtml(rawProduct.videoUrl)}" type="video/mp4" />
+                <div class="video-frame-card is-paused" id="video-frame-card">
+                  <span class="video-badge-pill" id="video-badge-tag">
+                    <span class="video-badge-pill__dot" aria-hidden="true"></span>
+                    <span>${escapeHtml(isEn ? "Full Video Demo · 2:00 Min" : "Video Demo Penuh · 2:00 Minit")}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="video-sound-btn"
+                    id="video-sound-toggle"
+                    aria-label="${escapeHtml(vUnmute)}"
+                    data-text-unmute="${escapeHtml(vUnmute)}"
+                    data-text-mute="${escapeHtml(vMute)}"
+                  >
+                    <svg class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <line x1="23" y1="9" x2="17" y2="15"></line>
+                      <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                    <span class="sound-text">${escapeHtml(vUnmute)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="video-center-play-btn"
+                    id="video-center-play"
+                    aria-label="${escapeHtml(vPlayLabel)}"
+                  >
+                    <span class="video-center-play-btn__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                      </svg>
+                    </span>
+                    <span class="video-center-play-btn__label">${escapeHtml(vPlayLabel)}</span>
+                  </button>
+                  <video
+                    id="eggs-video-player"
+                    class="video-element"
+                    controls
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    webkit-playsinline
+                    preload="auto"
+                    poster="${escapeHtml(resolvedPoster)}"
+                    src="${escapeHtml(resolvedVideo)}"
+                  >
+                    <source src="${escapeHtml(resolvedVideo)}" type="video/mp4" />
                     Pelayar anda tidak menyokong video HTML5.
                   </video>
                 </div>
               </div>
-            `
+            `;
+                  })()
                 : ""
             }
           </div>
@@ -1875,6 +1940,9 @@
         (item) => item.id !== rawProduct.id && item.status !== "coming-soon"
       );
       relatedGrid.innerHTML = others.map((item) => renderStandardProductCard(item)).join("");
+    }
+    if (window.CJR && typeof window.CJR.initVideoScrollAutoplay === "function") {
+      window.CJR.initVideoScrollAutoplay();
     }
   }
 
