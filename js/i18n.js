@@ -544,7 +544,11 @@
 
   function t(key) {
     const dict = translations[currentLang] || translations[DEFAULT_LANG];
-    return dict[key] !== undefined ? dict[key] : (translations[DEFAULT_LANG][key] || key);
+    if (dict && dict[key] !== undefined) return dict[key];
+    if (translations[DEFAULT_LANG] && translations[DEFAULT_LANG][key] !== undefined) {
+      return translations[DEFAULT_LANG][key];
+    }
+    return null;
   }
 
   function applyTranslations(lang) {
@@ -563,7 +567,7 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       const val = t(key);
-      if (val !== undefined) {
+      if (val !== null && val !== undefined) {
         el.textContent = val;
       }
     });
@@ -571,7 +575,7 @@
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-i18n-placeholder");
       const val = t(key);
-      if (val !== undefined) {
+      if (val !== null && val !== undefined) {
         el.setAttribute("placeholder", val);
       }
     });
@@ -579,7 +583,7 @@
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
       const key = el.getAttribute("data-i18n-aria");
       const val = t(key);
-      if (val !== undefined) {
+      if (val !== null && val !== undefined) {
         el.setAttribute("aria-label", val);
       }
     });
