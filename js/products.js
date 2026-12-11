@@ -2,10 +2,11 @@
  * ==========================================================================
  * CIKGU JAY RESOURCES — CENTRALIZED PRODUCT, CAROUSEL & BILINGUAL CATALOG
  * ==========================================================================
- * OFFICIAL PRICING & DISCOUNTS:
- * 1. STiM: RM 299 (Diskaun 70% daripada RM 1,000 · Terhad Sehingga Januari 2027 · Beli Sekali Seumur Hidup)
- * 2. e-GGs (e-Guru Ganti Sekolah): Sedang Dikemaskini (Pembelian ditutup sementara)
- * 3. e-OPR: Sedang Dikemaskini (Pembelian ditutup sementara)
+ * OFFICIAL PRICING & DISCOUNTS (STiM EXCLUSIVE):
+ * STiM (School Timetable Manager — Edisi 2026):
+ * RM 299 (Diskaun 70% daripada RM 1,000 · Terhad Sehingga Januari 2027 · Beli Sekali Seumur Hidup)
+ * Windows & macOS · 100% Luar Talian · Jadual Automatik 30 Saat + Modul Guru Ganti (Relif) 1-Klik
+ * Versi DEMO Percuma tersedia di Google Drive.
  *
  * COPYRIGHT PROTECTION:
  * Every product slide in assets/products/* carries the embedded
@@ -168,17 +169,18 @@
       screenshot: "assets/products/stim/slide-01.jpg",
       image: "assets/products/stim/slide-01.jpg",
       images: [
-        { src: "assets/products/stim/slide-01.jpg", caption: { ms: "Papan Pemuka Pentadbir & Audit Kualiti", en: "Admin Dashboard & Quality Audit" } },
-        { src: "assets/products/stim/slide-02.jpg", caption: { ms: "Pengurusan Profil & Had Waktu Guru", en: "Teacher Profiles & Workload Limits" } },
-        { src: "assets/products/stim/slide-03.jpg", caption: { ms: "Pengurusan Kelas & Kapasiti Murid", en: "Class Management & Student Capacity" } },
-        { src: "assets/products/stim/slide-04.jpg", caption: { ms: "Pengurusan Mata Pelajaran & Subjek Serentak", en: "Subjects & Concurrent Period Rules" } },
-        { src: "assets/products/stim/slide-05.jpg", caption: { ms: "Kawalan Beban Mengajar & Peruntukan PdP", en: "Teaching Workload & Class Period Allocation" } },
-        { src: "assets/products/stim/slide-06.jpg", caption: { ms: "Tetapan Umum Sekolah & Waktu Operasi", en: "School Profile & Daily Operating Hours" } },
-        { src: "assets/products/stim/slide-07.jpg", caption: { ms: "Pengurusan Slot Masa, PKR & Rehat Berperingkat", en: "Daily Time-Slots, PKR & Staggered Breaks" } },
-        { src: "assets/products/stim/slide-08.jpg", caption: { ms: "Kekangan Penjadualan (Hard & Soft Constraints)", en: "Scheduling Constraints (Hard & Soft Rules)" } },
-        { src: "assets/products/stim/slide-09.jpg", caption: { ms: "Jadual Waktu Kelas & Rujukan Guru Subjek", en: "Class Timetable & Subject-Teacher Legend" } },
-        { src: "assets/products/stim/slide-10.jpg", caption: { ms: "Master Grid Keseluruhan Mengikut Profil Masa", en: "Whole-School Master Grid by Time Profile" } },
-        { src: "assets/products/stim/slide-11.jpg", caption: { ms: "Jadual Waktu Guru, Drag & Drop & Eksport Excel", en: "Individual Teacher Timetable, Drag & Drop & Excel Export" } }
+        { src: "assets/products/stim/slide-01.jpg", caption: { ms: "STiM Edisi 2026 — Urus Jadual Sekolah & Relif Siap Automatik 30 Saat", en: "STiM 2026 Edition — Automated School Timetables & 1-Click Relief in 30 Seconds" } },
+        { src: "assets/products/stim/slide-02.jpg", caption: { ms: "Papan Pemuka Pentadbir & Audit Kualiti ConflictChecker", en: "Admin Dashboard & ConflictChecker Quality Audit" } },
+        { src: "assets/products/stim/slide-03.jpg", caption: { ms: "Pengurusan Profil Guru, Had Beban & Sekat Masa", en: "Teacher Profiles, Workload Caps & Blocked Slots" } },
+        { src: "assets/products/stim/slide-04.jpg", caption: { ms: "Pengurusan Kelas, Kohort & Kapasiti Murid", en: "Class Management, Cohorts & Student Capacity" } },
+        { src: "assets/products/stim/slide-05.jpg", caption: { ms: "Mata Pelajaran, Subjek Serentak (PI/PM, BA/BKD) & Waktu Berkembar", en: "Subjects, Concurrent Pairs (PI/PM, BA/BKD) & Double Periods" } },
+        { src: "assets/products/stim/slide-06.jpg", caption: { ms: "Kawalan Beban Mengajar & Peruntukan Waktu PdP", en: "Teaching Workload Control & Class Period Allocations" } },
+        { src: "assets/products/stim/slide-07.jpg", caption: { ms: "Tetapan Sekolah, Logo Rasmi, Sesi Pagi/Petang & Waktu Operasi", en: "School Profile, Official Logo, Sessions & Daily Hours" } },
+        { src: "assets/products/stim/slide-08.jpg", caption: { ms: "Slot Masa Fleksibel, Dwi-Loceng, PKR 15 Minit & Rehat Berperingkat", en: "Flexible Time-Slots, Dual-Bell, 15-Min PKR & Staggered Breaks" } },
+        { src: "assets/products/stim/slide-09.jpg", caption: { ms: "19 Kekangan Penjadualan (14 Hard Constraints Wajib & 5 Soft Constraints)", en: "19 Scheduling Constraints (14 Mandatory Hard + 5 Soft Rules)" } },
+        { src: "assets/products/stim/slide-10.jpg", caption: { ms: "Jadual Waktu Kelas, Kolaborasi Guru & Kunci Kelas", en: "Class Timetable, Multi-Teacher Collaboration & Class Lock" } },
+        { src: "assets/products/stim/slide-11.jpg", caption: { ms: "Master Grid Keseluruhan Sekolah Mengikut Profil Masa", en: "Whole-School Master Grid by Time Profile" } },
+        { src: "assets/products/stim/slide-12.jpg", caption: { ms: "Jadual Guru, Tarik & Lepas (Drag & Drop), Eksport Excel & Cetakan A4", en: "Teacher Timetable, Drag & Drop, Excel Export & A4 Print" } }
       ],
       status: "available",
       featured: true,
@@ -189,297 +191,74 @@
       supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
       i18n: {
         ms: {
-          fullName: "School Timetable Manager",
-          heroDesc: "Jadual induk, kelas & guru bebas pertindihan",
+          fullName: "School Timetable Manager · Jadual Automatik & Relif 1-Klik",
+          heroDesc: "Jana jadual penuh 30 saat & agih guru ganti 1-klik (Windows & macOS · 100% Luar Talian)",
           description:
-            "Bina jadual waktu induk, kelas dan guru bebas pertindihan dengan pengesanan konflik masa nyata.",
+            "Urus jadual waktu penuh sekolah dan guru ganti (relif) secara automatik dalam 30 saat tanpa pertindihan guru, kelas atau bilik khas — 100% luar talian di Windows & macOS.",
           longDescription:
-            "STiM menyelaraskan agihan 44–46 waktu seminggu, had beban mengajar guru dan subjek serentak (PI/PM, BA/BKD) dalam satu pangkalan data pintar. Fungsi Master Grid Drag & Drop serta ConflictChecker memastikan jadual rasmi sekolah siap tepat tanpa pertindihan.",
+            "STiM Edisi 2026 menggabungkan enjin penjanaan jadual waktu automatik 30 saat bersama Modul Baharu Guru Ganti (Relif) 1-Klik dalam satu perisian komputer 100% luar talian (Windows & macOS). Menyokong 19 kekangan pintar (14 Hard + 5 Soft), sesi pagi/petang, dwi-loceng, rehat berperingkat, slot PKR 15 minit, subjek serentak (PI/PM, BA/BKD), kolaborasi berbilang guru (Tasmik, ANM), gabung kelas, kawalan bilik khas, suntingan Drag & Drop dengan kunci slot, salinan WhatsApp Ringkas untuk relif, cetakan A4 rasmi berlogo sekolah, slip relif 4-dalam-1 serta eksport Excel (.xlsx).",
           pricingNote: "Beli sekali untuk seumur hidup · Harga Asal RM 1,000 (Diskaun RM 299 terhad sehingga Januari 2027)",
-          imageAlt: "Paparan STiM School Timetable Manager",
-          deliveryMethod: "Pautan akses sistem dan panduan lengkap dihantar terus ke e-mel.",
-          compatibility: "Pelayar Web Komputer Meja & Riba",
-          tags: ["Beli Sekali Seumur Hidup", "Sentiasa Dikemaskini", "Master Grid Drag & Drop", "ConflictChecker Automatik"],
+          imageAlt: "STiM Edisi 2026 — Urus Jadual Sekolah & Relif Siap Automatik Dalam 30 Saat",
+          deliveryMethod: "Pautan pemasangan Windows & macOS, lesen seumur hidup dan panduan lengkap dihantar terus ke e-mel.",
+          compatibility: "Windows & macOS (100% Luar Talian · Data Sekolah Selamat)",
+          tags: [
+            "Jana Automatik 30 Saat",
+            "Modul Relif 1-Klik",
+            "100% Luar Talian (Win & Mac)",
+            "Beli Sekali Seumur Hidup",
+            "Sentiasa Dikemaskini"
+          ],
           highlights: [
-            "Beli Sekali Untuk Seumur Hidup: Bayaran sekali sahaja tanpa sebarang yuran langganan tahunan.",
-            "Sentiasa Dikemaskini Mengikut Kesesuaian Sekolah: Penambahbaikan berterusan mengikut keperluan semasa sekolah.",
-            "Audit Konflik Automatik: Kesan pertindihan waktu guru dan bilik khas secara masa nyata.",
-            "Master Grid Drag & Drop: Susun 44–46 waktu mingguan serta subjek serentak dengan pantas.",
-            "Kawalan Beban Mengajar: Pantau had waktu harian dan mingguan guru secara adil.",
-            "Pusat Cetakan A4 Lengkap: Cetak pek jadual induk, kelas dan individu guru dengan satu klik."
+            "Jana Jadual Automatik 30 Saat (0 Pertindihan): Patuhi 14 Hard Constraints wajib, had beban guru, rehat, sesi pagi/petang, dwi-loceng, PKR 15m & sekat masa guru.",
+            "Modul Baharu Guru Ganti (Relif) 1-Klik: Papan Cadangan Relif Pintar dengan skor kesesuaian adil ikut beban & sejarah ganti, salin ke WhatsApp Ringkas & cetak slip 4-dalam-1.",
+            "Kolaborasi, Subjek Serentak & Bilik Khas: Sokong Tasmik/ANM berbilang guru, subjek serentak wajib (PI/PM, BA/BKD), gabung kelas serta elak tindih makmal.",
+            "Sunting & Kunci Slot Fleksibel: Seret tukar (Drag & Drop) terus pada jadual kelas atau guru, kunci kelas/guru serta simpan sejarah versi.",
+            "Cetakan A4 Rasmi Berlogo Sekolah & Eksport Excel: Cetak jadual kelas, guru, induk & slip relif 4-dalam-1 sedia tandatangan, atau eksport ke .xlsx.",
+            "Beli Sekali Untuk Seumur Hidup & Sentiasa Dikemaskini: 100% luar talian di Windows & macOS (data kekal selamat), tiada langganan dan terus dikemaskini mengikut kesesuaian sekolah."
           ],
           deliverables: [
-            "Lesen penuh perisian STiM — beli sekali untuk seumur hidup",
-            "Kemas kini berterusan mengikut kesesuaian dan keperluan semasa sekolah",
-            "Pangkalan data guru, kelas, subjek dan kekangan jadual",
-            "Modul cetakan rasmi A4 melintang (Master Grid, Kelas & Guru)",
-            "Panduan pantas & sokongan teknikal Cikgu Jay Resources"
+            "Lesen penuh perisian STiM Edisi 2026 (Windows & macOS · 100% Luar Talian) — beli sekali untuk seumur hidup",
+            "Enjin Janaan Jadual Automatik 30 Saat (19 Kekangan Pintar) & Modul Guru Ganti (Relif) 1-Klik",
+            "Kemas kini percuma berterusan mengikut kesesuaian dan keperluan semasa sekolah",
+            "Modul cetakan A4 rasmi berlogo sekolah (Kelas, Guru, Master Grid, Jadual Relif & Slip Relif 4-dalam-1) + Eksport Excel (.xlsx)",
+            "Panduan mula pantas & sokongan teknikal rasmi Cikgu Jay Resources"
           ],
-          idealFor: "PK Pentadbiran & Penyelaras Jadual Waktu"
+          idealFor: "PK Pentadbiran, Penyelaras Jadual Waktu & Pentadbir Sekolah (SK / SMK / SJK)"
         },
         en: {
-          fullName: "School Timetable Manager",
-          heroDesc: "Clash-free master, class & teacher schedules",
+          fullName: "School Timetable Manager · Auto Timetables & 1-Click Relief",
+          heroDesc: "30-sec auto timetables & 1-click relief (Windows & macOS · 100% Offline)",
           description:
-            "Build conflict-free master, class, and teacher timetables with real-time clash detection.",
+            "Generate clash-free whole-school timetables and daily relief teachers automatically in 30 seconds — 100% offline on Windows & macOS with zero subscriptions.",
           longDescription:
-            "STiM coordinates 44–46 weekly periods, teacher workload limits, and concurrent subjects (PI/PM, electives) in one smart database. Drag & Drop Master Grid and live ConflictChecker deliver accurate, print-ready schedules fast.",
+            "STiM 2026 Edition unites a 30-second automatic timetable generator with the new 1-Click Relief Teacher Module inside one 100% offline desktop application (Windows & macOS). Handles 19 smart constraints (14 mandatory Hard + 5 weighted Soft rules), morning/afternoon sessions, dual-bell staggered breaks, 15-min PKR, concurrent pairs (PI/PM, BA/BKD), multi-teacher collaboration (Tasmik, ANM), combined classes, special rooms, Drag & Drop slot locking, one-click WhatsApp relief copy, official school-logo A4 print packs, 4-in-1 relief slips, and Excel (.xlsx) export.",
           pricingNote: "One-time purchase for lifetime access · Normal Price RM 1,000 (RM 299 promo limited until January 2027)",
-          imageAlt: "STiM School Timetable Manager interface",
-          deliveryMethod: "System access link and setup guide delivered directly via email.",
-          compatibility: "Desktop & Laptop Web Browsers",
-          tags: ["Lifetime One-Time License", "Continuous School Updates", "Drag & Drop Master Grid", "Live ConflictChecker"],
+          imageAlt: "STiM 2026 Edition — Automated School Timetables & Relief in 30 Seconds",
+          deliveryMethod: "Windows & macOS installer links, lifetime license, and quick-start guide delivered via email.",
+          compatibility: "Windows & macOS (100% Offline · Local School Data Privacy)",
+          tags: [
+            "30-Sec Auto Generation",
+            "1-Click Relief Module",
+            "100% Offline (Win & Mac)",
+            "Lifetime One-Time License",
+            "Continuous School Updates"
+          ],
           highlights: [
-            "One-Time Purchase for Lifetime Access: Pay once for full lifetime use with no recurring fees.",
-            "Continuously Updated for School Needs: Regular improvements tailored to real school operations.",
-            "Automated Clash Audit: Detects teacher and room overlaps instantly in real time.",
-            "Drag & Drop Master Grid: Organize 44–46 weekly periods and concurrent subjects effortlessly.",
-            "Workload Cap Control: Balance daily and weekly teaching quotas fairly across staff.",
-            "One-Click A4 Print Pack: Export master grids, class schedules, and teacher timetables."
+            "30-Second Smart Auto-Generator (0 Clashes): Enforces 14 Hard Constraints, teacher caps, staggered dual-bell breaks, 15-min PKR, morning/afternoon sessions & blocked slots.",
+            "New 1-Click Relief Teacher Module: Smart Suggestion Board scores available teachers fairly by load & monthly history, copies WhatsApp summary & prints 4-in-1 slips.",
+            "Collaboration, Concurrent Subjects & Special Rooms: Supports multi-teacher classes (Tasmik/ANM), mandatory concurrent pairs (PI/PM, BA/BKD), combined classes & lab tracking.",
+            "Flexible Drag & Drop & Slot Locking: Swap slots directly on Class or Teacher views, lock specific classes/teachers before re-running, and retain version history.",
+            "School-Logo A4 Printing & Excel Export: Print official Class, Teacher, Master Grid, and 4-in-1 Relief packs ready for admin sign-off, or export straight to .xlsx.",
+            "One-Time Lifetime License & Continuous Updates: Runs 100% offline on Windows & macOS with private local data, zero subscriptions, and ongoing school-focused updates."
           ],
           deliverables: [
-            "Full school-wide STiM software license — one-time purchase for lifetime",
-            "Ongoing updates tailored to school requirements",
-            "Integrated teacher, class, subject, and constraint modules",
-            "Official landscape A4 print pack generator",
-            "Quick-start manual & direct technical support"
+            "Full STiM 2026 Edition desktop license (Windows & macOS · 100% Offline) — one-time purchase for lifetime",
+            "30-Second Auto Timetable Engine (19 Smart Constraints) & New 1-Click Relief Teacher Module",
+            "Continuous free updates tailored to Malaysian school operations",
+            "Official school-logo A4 Print Center (Class, Teacher, Master Grid, Relief & 4-in-1 Slips) + Excel (.xlsx) Export",
+            "Quick-start manual & direct technical support from Cikgu Jay Resources"
           ],
-          idealFor: "Senior Assistants (Admin) & Timetable Coordinators"
-        }
-      }
-    },
-    {
-      id: "e-guru-ganti",
-      name: "e-GGs (e-Guru Ganti Sekolah)",
-      category: "School Management",
-      price: 100,
-      originalPrice: 230,
-      discountPercent: 57,
-      currency: "RM",
-      discountLabel: {
-        ms: "Sedang Dikemaskini",
-        en: "Under Update"
-      },
-      heroBadge: {
-        ms: "Sedang Dikemaskini",
-        en: "Under Update"
-      },
-      screenshot: "assets/products/e-guru-ganti/slide-01.jpg",
-      image: "assets/products/e-guru-ganti/slide-01.jpg",
-      videoUrl: "assets/videos/eggs-preview.mp4",
-      videoPoster: "assets/videos/eggs-video-poster.jpg",
-      images: [
-        { src: "assets/products/e-guru-ganti/slide-01.jpg", caption: { ms: "Dashboard Pengurusan Guru Ganti (e-GGs)", en: "Relief Management Dashboard (e-GGs)" } },
-        { src: "assets/products/e-guru-ganti/slide-02.jpg", caption: { ms: "Jadual Kelas — Status Guru", en: "Class-by-Class Teacher Status" } },
-        { src: "assets/products/e-guru-ganti/slide-03.jpg", caption: { ms: "Jadual Waktu Kelas & Ganti", en: "Class Timetable & Relief Details" } },
-        { src: "assets/products/e-guru-ganti/slide-04.jpg", caption: { ms: "Jadual Persendirian Guru", en: "Individual Teacher Timetable" } },
-        { src: "assets/products/e-guru-ganti/slide-05.jpg", caption: { ms: "Jadual Guru Bertugas & Tugasan Pengganti", en: "Duty Schedule & Assigned Replacement" } },
-        { src: "assets/products/e-guru-ganti/slide-06.jpg", caption: { ms: "Jadual Keseluruhan Sekolah (Master Grid Relief)", en: "Whole-School Master Relief Grid" } },
-        { src: "assets/products/e-guru-ganti/slide-07.jpg", caption: { ms: "Statistik & Laporan Penggantian", en: "Relief Statistics & Reports" } },
-        { src: "assets/products/e-guru-ganti/slide-08.jpg", caption: { ms: "Beban Tugasan Guru Ganti Mingguan", en: "Weekly Relief Workload Cap Analytics" } },
-        { src: "assets/products/e-guru-ganti/slide-09.jpg", caption: { ms: "Rekod & Status Kehadiran Guru", en: "Teacher Attendance Records" } },
-        { src: "assets/products/e-guru-ganti/slide-10.jpg", caption: { ms: "Roster Status Kehadiran Guru Harian", en: "Daily Teacher Attendance Roster" } },
-        { src: "assets/products/e-guru-ganti/slide-11.jpg", caption: { ms: "Dokumen PDF Jadual Guru Ganti Rasmi", en: "Official Relief Schedule PDF" } },
-        { src: "assets/products/e-guru-ganti/slide-12.jpg", caption: { ms: "Laporan Bulanan Guru Ganti (PDF)", en: "Monthly Relief Audit Report (PDF)" } },
-        { src: "assets/products/e-guru-ganti/slide-13.jpg", caption: { ms: "Penyata Harian Kehadiran & Guru Ganti (PDF)", en: "Daily Attendance & Relief Statement (PDF)" } },
-        { src: "assets/products/e-guru-ganti/slide-14.jpg", caption: { ms: "Slip Guru Ganti MMI Mini A4 (3-4 Slip Sehelai)", en: "Mini A4 MMI Relief Slips (3-4 per sheet)" } }
-      ],
-      status: "updating",
-      featured: true,
-      isFlagship: false,
-      themeVariant: "slate",
-      checkoutUrl: "",
-      supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
-      i18n: {
-        ms: {
-          fullName: "Sistem Pengurusan Jadual Guru Ganti Sekolah",
-          heroDesc: "Agihan relief harian, statistik & slip MMI",
-          description:
-            "Jana jadual guru ganti harian secara automatik, kawal beban mingguan dan cetak slip MMI dalam beberapa minit.",
-          longDescription:
-            "e-GGs (e-Guru Ganti Sekolah) memadankan guru tidak hadir dengan guru berkelapangan secara automatik mengikut jadual induk. Dilengkapi mod ganti kecemasan, pemantauan had beban mingguan, penyata kehadiran harian serta cetakan 3–4 slip MMI sehelai.",
-          pricingNote: "Sedang Dikemaskini · Pembelian ditutup buat sementara waktu",
-          imageAlt: "Paparan sistem e-GGs (e-Guru Ganti Sekolah)",
-          deliveryMethod: "Pautan akses sistem dan panduan pentadbir dihantar melalui e-mel.",
-          compatibility: "Pelayar Web (Komputer, Riba & Tablet)",
-          tags: ["Padanan Automatik", "Ganti Kecemasan", "Slip MMI A4", "Laporan PDF Bulanan"],
-          highlights: [
-            "Padanan Waktu Luang: Agih guru ganti automatik tanpa pertindihan waktu mengajar.",
-            "Kawalan Beban Adil: Pantau had waktu ganti mingguan supaya agihan kekal seimbang.",
-            "Mod Ganti Kecemasan: Rekod perubahan kehadiran guru saat akhir dengan segera.",
-            "Cetakan Slip MMI & PDF: Jana slip mini A4, penyata kehadiran dan laporan bulanan."
-          ],
-          deliverables: [
-            "Akses penuh sistem e-GGs (e-Guru Ganti Sekolah) peringkat sekolah",
-            "Modul kehadiran guru, jadual induk & statistik bulanan",
-            "Penjana PDF jadual harian, penyata kehadiran & slip MMI",
-            "Panduan mula pantas & sokongan teknikal rasmi"
-          ],
-          idealFor: "PK Pentadbiran, Penyelaras Relief & Guru Bertugas"
-        },
-        en: {
-          fullName: "School Relief Teacher Management System",
-          heroDesc: "Automated relief matching, stats & MMI slips",
-          description:
-            "Automate daily relief teacher assignments, balance weekly workloads, and print MMI slips in minutes.",
-          longDescription:
-            "e-GGs (e-Guru Ganti Sekolah) matches absent teachers with available staff automatically from your master schedule. Includes emergency relief mode, weekly workload caps, daily attendance rosters, and 3–4 per-sheet A4 MMI relief slips.",
-          pricingNote: "Under Update · Purchasing is temporarily closed",
-          imageAlt: "e-GGs (e-Guru Ganti Sekolah) relief management system",
-          deliveryMethod: "System access link and admin guide delivered directly via email.",
-          compatibility: "Modern Web Browsers (Desktop, Laptop & Tablet)",
-          tags: ["Auto Matching", "Emergency Mode", "MMI A4 Slips", "Monthly PDF Reports"],
-          highlights: [
-            "Smart Free-Period Matching: Assigns available teachers instantly with zero clashes.",
-            "Fair Workload Tracking: Monitors weekly relief caps so duties stay balanced.",
-            "Emergency Relief Action: Handle last-minute teacher absences in seconds.",
-            "MMI Slips & PDF Reports: Print mini A4 slips, daily rosters, and monthly audits."
-          ],
-          deliverables: [
-            "Full school-level access to e-GGs (e-Guru Ganti Sekolah)",
-            "Teacher attendance, master schedule & analytics modules",
-            "PDF generators for daily schedules, rosters & MMI slips",
-            "Admin quick-start guide & technical support"
-          ],
-          idealFor: "Senior Assistants (Admin), Relief Coordinators & Duty Teachers"
-        }
-      }
-    },
-    {
-      id: "e-opr",
-      name: "e-OPR",
-      category: "Educational Administration",
-      price: 50,
-      originalPrice: 150,
-      discountPercent: 67,
-      currency: "RM",
-      discountLabel: {
-        ms: "Sedang Dikemaskini",
-        en: "Under Update"
-      },
-      heroBadge: {
-        ms: "Sedang Dikemaskini",
-        en: "Under Update"
-      },
-      screenshot: "assets/products/e-opr/slide-01.jpg",
-      image: "assets/products/e-opr/slide-01.jpg",
-      images: [
-        { src: "assets/products/e-opr/slide-01.jpg", caption: { ms: "Borang Input AI & Pratonton A4", en: "AI Input Form & Live A4 Preview" } },
-        { src: "assets/products/e-opr/slide-02.jpg", caption: { ms: "Muat Naik 6 Gambar & Ulasan AI", en: "6-Photo Upload & AI Evaluation" } },
-        { src: "assets/products/e-opr/slide-03.jpg", caption: { ms: "Arkib Laporan Mengikut Unit", en: "Unit-Based OPR Archive" } },
-        { src: "assets/products/e-opr/slide-04.jpg", caption: { ms: "Eksport & Cetakan PDF 1 Halaman", en: "1-Page Official PDF Export" } }
-      ],
-      status: "updating",
-      featured: true,
-      isFlagship: false,
-      themeVariant: "editorial",
-      checkoutUrl: "",
-      supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
-      i18n: {
-        ms: {
-          fullName: "Sistem Laporan Satu Muka Surat (OPR)",
-          heroDesc: "Laporan OPR A4 lengkap draf AI & cetakan PDF",
-          description:
-            "Siapkan One Page Report (OPR) A4 rasmi lengkap gambar aktiviti dan bantuan draf AI dalam 5 minit.",
-          longDescription:
-            "e-OPR menukar maklumat program dan sehingga 6 foto aktiviti terus kepada format One Page Report A4 rasmi yang kemas. Dilengkapi fungsi Jana Draf AI untuk objektif serta penilaian, tema warna mengikut unit sekolah dan eksport PDF satu muka surat penuh.",
-          pricingNote: "Sedang Dikemaskini · Pembelian ditutup buat sementara waktu",
-          imageAlt: "Paparan sistem e-OPR One Page Report",
-          deliveryMethod: "Pautan akses produk dan panduan pengguna dihantar terus ke e-mel.",
-          compatibility: "Pelayar Web (Komputer, Tablet & Telefon Pintar)",
-          tags: ["Jana Draf AI", "Grid 6 Gambar", "Tema Unit Sekolah", "PDF 1 Muka Surat"],
-          highlights: [
-            "Bantuan Jana Draf AI: Rangka objektif, aktiviti, kekangan dan cadangan secara pantas.",
-            "Grid Sehingga 6 Gambar: Susun foto aktiviti automatik tanpa jadual lari atau herot.",
-            "Tema Mengikut Unit: Sokong format Pentadbiran, Kurikulum, HEM, Kokurikulum dan Panitia.",
-            "Cetakan PDF 1 Halaman: Lengkap ruang tandatangan pengesahan untuk fail rasmi sekolah."
-          ],
-          deliverables: [
-            "Akses penuh sistem penjana laporan e-OPR",
-            "Templat rasmi OPR A4 pelbagai unit & panitia sekolah",
-            "Modul muat naik gambar pukal & bantuan draf AI",
-            "Panduan pengguna ringkas untuk guru & setiausaha"
-          ],
-          idealFor: "Setiausaha Program, Ketua Panitia & Semua Guru"
-        },
-        en: {
-          fullName: "One Page Report (OPR) Generator",
-          heroDesc: "Official A4 OPR with AI drafting & PDF export",
-          description:
-            "Generate official A4 One Page Reports with auto-framed activity photos and AI drafting in under 5 minutes.",
-          longDescription:
-            "e-OPR formats program details and up to 6 activity photos directly into a clean official A4 One Page Report. Includes AI draft assistance for objectives and evaluations, unit-specific color themes, and crisp single-page PDF export.",
-          pricingNote: "Under Update · Purchasing is temporarily closed",
-          imageAlt: "e-OPR One Page Report generator interface",
-          deliveryMethod: "Product access link and user guide sent directly via email.",
-          compatibility: "Modern Web Browsers (Desktop, Tablet & Mobile)",
-          tags: ["AI Draft Assist", "Up to 6 Photos", "School Unit Themes", "1-Page PDF Export"],
-          highlights: [
-            "AI Draft Generation: Draft objectives, activities, constraints, and improvements in seconds.",
-            "Auto 6-Photo Grid: Frames activity photos cleanly with zero table overflow.",
-            "Multi-Unit Themes: Ready templates for Admin, Academic, Student Affairs, Co-Curriculum & Panels.",
-            "1-Page Official PDF: Complete with verification signature blocks for school filing."
-          ],
-          deliverables: [
-            "Full digital access to e-OPR software",
-            "Multi-unit standardized A4 One Page Report templates",
-            "Bulk photo framing & AI text drafting modules",
-            "Quick-start guide for teachers and secretaries"
-          ],
-          idealFor: "Program Secretaries, Panel Heads & Classroom Teachers"
-        }
-      }
-    },
-    {
-      id: "more-digital-products",
-      name: "More Digital Products",
-      category: "Upcoming Releases",
-      price: null,
-      originalPrice: null,
-      discountPercent: null,
-      currency: "RM",
-      discountLabel: null,
-      screenshot: null,
-      image: "assets/products/coming-soon.svg",
-      images: [],
-      status: "coming-soon",
-      featured: true,
-      isFlagship: false,
-      themeVariant: "upcoming",
-      checkoutUrl: "",
-      supportedGateways: "Billplz / BCL · ToyyibPay · CHIP",
-      i18n: {
-        ms: {
-          displayName: "Produk Digital Seterusnya",
-          fullName: "Ekosistem Perisian Sekolah Akan Datang",
-          description:
-            "Modul baharu pengurusan akademik dan pentadbiran sekolah sedang dibangunkan.",
-          longDescription:
-            "Cikgu Jay Resources sedang membangunkan alatan digital baharu untuk keperluan harian sekolah.",
-          pricingNote: "Tarikh pelancaran akan diumumkan",
-          imageAlt: "Produk akan datang Cikgu Jay Resources",
-          deliveryMethod: "Penghantaran digital selepas pelancaran.",
-          compatibility: "Pelayar Web Moden",
-          tags: [],
-          highlights: [],
-          deliverables: [],
-          idealFor: "Guru & Pentadbir Sekolah"
-        },
-        en: {
-          displayName: "Upcoming Digital Products",
-          fullName: "Next Educator Software Releases",
-          description:
-            "New digital tools for academic planning and school operations are currently in development.",
-          longDescription:
-            "Cikgu Jay Resources is actively building new practical tools for modern schools.",
-          pricingNote: "Launch schedule to be announced",
-          imageAlt: "Upcoming Cikgu Jay Resources products",
-          deliveryMethod: "Digital delivery upon launch.",
-          compatibility: "Modern Web Browsers",
-          tags: [],
-          highlights: [],
-          deliverables: [],
-          idealFor: "Teachers & School Administrators"
+          idealFor: "Senior Assistants (Admin), Timetable Coordinators & School Leaders (SK / SMK / SJK)"
         }
       }
     }
@@ -1207,43 +986,67 @@
     if (!container) return;
 
     const stim = getProductById("stim");
-    const eguru = getProductById("e-guru-ganti");
-    const eopr = getProductById("e-opr");
-    if (!stim || !eguru || !eopr) return;
+    if (!stim) return;
 
-    function buildHeroCard(raw, isPrimary) {
-      const p = getLocalizedProduct(raw);
-      const ui = getUi();
-      const detailsHref = `${getPagePath("product-details.html")}?id=${encodeURIComponent(p.id)}`;
-      const priceHtml =
-        p.status === "updating"
-          ? `<span class="hero-preview-card__price-tag"><em class="hero-price-updating">${escapeHtml(ui.updating)}</em></span>`
-          : p.originalPrice
-            ? `<span class="hero-preview-card__price-tag"><del>${escapeHtml(p.currency)} ${escapeHtml(p.originalPrice.toLocaleString())}</del> <strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong> <em class="hero-price-off">${escapeHtml(p.heroBadge)}</em></span>`
-            : `<span class="hero-preview-card__price-tag"><strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong></span>`;
-
-      return `
-        <article class="hero-preview-card ${isPrimary ? "hero-preview-card--primary" : ""}">
-          <div class="hero-preview-card__thumb">
-            ${renderProductCarousel(raw, { variant: "hero", eagerFirst: isPrimary })}
-          </div>
-          <a href="${escapeHtml(detailsHref)}" class="hero-preview-card__info">
-            <div class="hero-preview-card__top">
-              <span class="hero-preview-card__tag">${escapeHtml(p.categoryLabel)}</span>
-              ${priceHtml}
-            </div>
-            <div class="hero-preview-card__name">${escapeHtml(p.name)}</div>
-            <p class="hero-preview-card__desc">${escapeHtml(p.heroDesc)}</p>
-          </a>
-        </article>
-      `;
-    }
+    const p = getLocalizedProduct(stim);
+    const isEn = getLang() === "en";
+    const base = getBasePath();
+    const posterSrc = base + stim.screenshot;
+    const badgeText = isEn ? "2026 Edition · SK / SMK / SJK" : "Edisi 2026 · SK / SMK / SJK";
+    const zoomLabel = isEn ? "Zoom 12 screens" : "Zum 12 paparan";
+    const footerNote = isEn
+      ? "70% OFF until Jan 2027"
+      : "Diskaun 70% hingga Jan 2027";
 
     container.innerHTML = `
-      ${buildHeroCard(stim, true)}
-      <div class="hero-suite__pair">
-        ${buildHeroCard(eguru, false)}
-        ${buildHeroCard(eopr, false)}
+      <div class="hero-poster-frame">
+        <div class="hero-poster-frame__topbar">
+          <span class="hero-poster-frame__badge">
+            <span class="hero-poster-frame__dot" aria-hidden="true"></span>
+            <span>${escapeHtml(badgeText)}</span>
+          </span>
+          <span class="hero-poster-frame__price">
+            <del>${escapeHtml(p.currency)} ${escapeHtml(p.originalPrice.toLocaleString())}</del>
+            <strong>${escapeHtml(p.currency)} ${escapeHtml(p.price)}</strong>
+          </span>
+        </div>
+        <button
+          type="button"
+          class="hero-poster-frame__media"
+          data-carousel-zoom="${escapeHtml(stim.id)}"
+          aria-label="${escapeHtml(zoomLabel)}"
+        >
+          <img
+            src="${escapeHtml(posterSrc)}"
+            alt="${escapeHtml(p.imageAlt)}"
+            width="819"
+            height="1024"
+            loading="eager"
+            decoding="async"
+            class="hero-poster-frame__img"
+          />
+          <span class="hero-poster-frame__zoom-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>${escapeHtml(zoomLabel)}</span>
+          </span>
+        </button>
+        <div class="hero-poster-frame__footer">
+          <span>${escapeHtml(footerNote)}</span>
+          <span class="hero-poster-frame__footer-cta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>${escapeHtml(zoomLabel)}</span>
+          </span>
+        </div>
       </div>
     `;
   }
@@ -1336,7 +1139,7 @@
     return `
       <article class="product-flagship" data-product-id="${escapeHtml(p.id)}">
         <div class="product-flagship__media">
-          ${renderProductCarousel(rawProduct, { variant: "flagship" })}
+          ${renderProductCarousel(rawProduct, { variant: "flagship", showThumbs: true, eagerFirst: true })}
         </div>
         <div class="product-flagship__content">
           <div>
@@ -1350,6 +1153,7 @@
             </h3>
             <p class="product-flagship__subtitle">${escapeHtml(p.fullName)}</p>
             <p class="product-flagship__desc">${escapeHtml(p.description)}</p>
+            ${tagsHtml}
 
             <div class="product-card__target">
               <span class="product-card__target-label">${escapeHtml(ui.targetAudienceLabel)}:</span>
@@ -1701,7 +1505,7 @@
     const ui = getUi();
     const params = new URLSearchParams(window.location.search);
     const requestedId = params.get("id") || "stim";
-    const rawProduct = getProductById(requestedId);
+    const rawProduct = getProductById(requestedId) || getProductById("stim");
 
     if (!rawProduct || rawProduct.status === "coming-soon") {
       const catalogUrl = getPagePath("products.html");
@@ -1939,7 +1743,13 @@
       const others = products.filter(
         (item) => item.id !== rawProduct.id && item.status !== "coming-soon"
       );
-      relatedGrid.innerHTML = others.map((item) => renderStandardProductCard(item)).join("");
+      const relatedSection = relatedGrid.closest("section");
+      if (others.length === 0 && relatedSection) {
+        relatedSection.style.display = "none";
+      } else {
+        if (relatedSection) relatedSection.style.display = "";
+        relatedGrid.innerHTML = others.map((item) => renderStandardProductCard(item)).join("");
+      }
     }
     if (window.CJR && typeof window.CJR.initVideoScrollAutoplay === "function") {
       window.CJR.initVideoScrollAutoplay();
