@@ -194,13 +194,13 @@
           fullName: "School Timetable Manager · Jadual Automatik & Relif 1-Klik",
           heroDesc: "Jana jadual penuh 30 saat & agih guru ganti 1-klik (Windows & macOS · 100% Luar Talian)",
           description:
-            "Urus jadual waktu penuh sekolah dan guru ganti (relif) secara automatik dalam 30 saat tanpa pertindihan guru, kelas atau bilik khas — 100% luar talian di Windows & macOS.",
+            "Jana jadual waktu penuh sekolah dan guru ganti (relif) secara automatik dalam 30 saat tanpa pertindihan — 100% luar talian di Windows & macOS.",
           longDescription:
-            "STiM Edisi 2026 menggabungkan enjin penjanaan jadual waktu automatik 30 saat bersama Modul Baharu Guru Ganti (Relif) 1-Klik dalam satu perisian komputer 100% luar talian (Windows & macOS). Menyokong 19 kekangan pintar (14 Hard + 5 Soft), sesi pagi/petang, dwi-loceng, rehat berperingkat, slot PKR 15 minit, subjek serentak (PI/PM, BA/BKD), kolaborasi berbilang guru (Tasmik, ANM), gabung kelas, kawalan bilik khas, suntingan Drag & Drop dengan kunci slot, salinan WhatsApp Ringkas untuk relif, cetakan A4 rasmi berlogo sekolah, slip relif 4-dalam-1 serta eksport Excel (.xlsx).",
-          pricingNote: "Beli sekali untuk seumur hidup · Harga Asal RM 1,000 (Diskaun RM 299 terhad sehingga Januari 2027)",
-          imageAlt: "STiM Edisi 2026 — Urus Jadual Sekolah & Relif Siap Automatik Dalam 30 Saat",
-          deliveryMethod: "Pautan pemasangan Windows & macOS, lesen seumur hidup dan panduan lengkap dihantar terus ke e-mel.",
-          compatibility: "Windows & macOS (100% Luar Talian · Data Sekolah Selamat)",
+            "STiM Edisi 2026 menggabungkan enjin jadual automatik 30 saat bersama Modul Guru Ganti (Relif) 1-Klik dalam satu perisian 100% luar talian (Windows & macOS). Menyokong 19 kekangan pintar (14 wajib + 5 boleh laras), sesi pagi/petang, dwi-loceng, rehat berperingkat, PKR 15 minit, subjek serentak (PI/PM, BA/BKD), kolaborasi guru (Tasmik, ANM), gabung kelas, bilik khas, Drag & Drop + kunci slot, salinan WhatsApp Ringkas, cetakan A4 berlogo, slip relif 4-dalam-1 dan eksport Excel (.xlsx).",
+          pricingNote: "Bayar sekali seumur hidup · Harga Asal RM 1,000 (Promosi RM 299 hingga Januari 2027)",
+          imageAlt: "STiM Edisi 2026 — Urus Jadual Sekolah & Relif Siap Automatik 30 Saat",
+          deliveryMethod: "Pautan pemasangan Windows & macOS, lesen seumur hidup dan panduan ringkas dihantar ke e-mel.",
+          compatibility: "Windows & macOS (100% Luar Talian · Data Selamat)",
           tags: [
             "Jana Automatik 30 Saat",
             "Modul Relif 1-Klik",
@@ -209,19 +209,19 @@
             "Sentiasa Dikemaskini"
           ],
           highlights: [
-            "Jana Jadual Automatik 30 Saat (0 Pertindihan): Patuhi 14 Hard Constraints wajib, had beban guru, rehat, sesi pagi/petang, dwi-loceng, PKR 15m & sekat masa guru.",
-            "Modul Baharu Guru Ganti (Relif) 1-Klik: Papan Cadangan Relif Pintar dengan skor kesesuaian adil ikut beban & sejarah ganti, salin ke WhatsApp Ringkas & cetak slip 4-dalam-1.",
-            "Kolaborasi, Subjek Serentak & Bilik Khas: Sokong Tasmik/ANM berbilang guru, subjek serentak wajib (PI/PM, BA/BKD), gabung kelas serta elak tindih makmal.",
-            "Sunting & Kunci Slot Fleksibel: Seret tukar (Drag & Drop) terus pada jadual kelas atau guru, kunci kelas/guru serta simpan sejarah versi.",
-            "Cetakan A4 Rasmi Berlogo Sekolah & Eksport Excel: Cetak jadual kelas, guru, induk & slip relif 4-dalam-1 sedia tandatangan, atau eksport ke .xlsx.",
-            "Beli Sekali Untuk Seumur Hidup & Sentiasa Dikemaskini: 100% luar talian di Windows & macOS (data kekal selamat), tiada langganan dan terus dikemaskini mengikut kesesuaian sekolah."
+            "Jana Jadual 30 Saat (0 Pertindihan): 14 kekangan wajib, had beban, rehat berperingkat, dwi-loceng & PKR 15m.",
+            "Modul Guru Ganti (Relif) 1-Klik: Skor kesesuaian adil ikut beban & sejarah ganti, salin WhatsApp & cetak slip 4-dalam-1.",
+            "Subjek Serentak & Bilik Khas: Sokong PI/PM, BA/BKD, kolaborasi Tasmik/ANM, gabung kelas & kawalan makmal.",
+            "Sunting Drag & Drop + Kunci Slot: Seret tukar terus pada jadual kelas atau guru dengan sejarah versi.",
+            "Cetakan A4 Berlogo & Excel (.xlsx): Pek lengkap Kelas, Guru, Master Grid, Relif A4 & Slip 4-dalam-1.",
+            "Beli Sekali Seumur Hidup: 100% luar talian di Windows & macOS dengan kemas kini percuma berterusan."
           ],
           deliverables: [
-            "Lesen penuh perisian STiM Edisi 2026 (Windows & macOS · 100% Luar Talian) — beli sekali untuk seumur hidup",
-            "Enjin Janaan Jadual Automatik 30 Saat (19 Kekangan Pintar) & Modul Guru Ganti (Relif) 1-Klik",
-            "Kemas kini percuma berterusan mengikut kesesuaian dan keperluan semasa sekolah",
-            "Modul cetakan A4 rasmi berlogo sekolah (Kelas, Guru, Master Grid, Jadual Relif & Slip Relif 4-dalam-1) + Eksport Excel (.xlsx)",
-            "Panduan mula pantas & sokongan teknikal rasmi Cikgu Jay Resources"
+            "Lesen penuh STiM Edisi 2026 (Windows & macOS · 100% Luar Talian) — beli sekali seumur hidup",
+            "Enjin Janaan Jadual 30 Saat (19 Kekangan Pintar) & Modul Guru Ganti (Relif) 1-Klik",
+            "Kemas kini percuma berterusan mengikut keperluan sekolah",
+            "Pusat Cetakan A4 berlogo sekolah (Kelas, Guru, Master Grid, Relif & Slip 4-dalam-1) + Eksport Excel (.xlsx)",
+            "Panduan mula pantas & sokongan rasmi Cikgu Jay Resources (E-mel & Telegram STiM)"
           ],
           idealFor: "PK Pentadbiran, Penyelaras Jadual Waktu & Pentadbir Sekolah (SK / SMK / SJK)"
         },
@@ -229,34 +229,34 @@
           fullName: "School Timetable Manager · Auto Timetables & 1-Click Relief",
           heroDesc: "30-sec auto timetables & 1-click relief (Windows & macOS · 100% Offline)",
           description:
-            "Generate clash-free whole-school timetables and daily relief teachers automatically in 30 seconds — 100% offline on Windows & macOS with zero subscriptions.",
+            "Generate clash-free whole-school timetables and daily relief schedules automatically in 30 seconds — 100% offline on Windows & macOS.",
           longDescription:
-            "STiM 2026 Edition unites a 30-second automatic timetable generator with the new 1-Click Relief Teacher Module inside one 100% offline desktop application (Windows & macOS). Handles 19 smart constraints (14 mandatory Hard + 5 weighted Soft rules), morning/afternoon sessions, dual-bell staggered breaks, 15-min PKR, concurrent pairs (PI/PM, BA/BKD), multi-teacher collaboration (Tasmik, ANM), combined classes, special rooms, Drag & Drop slot locking, one-click WhatsApp relief copy, official school-logo A4 print packs, 4-in-1 relief slips, and Excel (.xlsx) export.",
-          pricingNote: "One-time purchase for lifetime access · Normal Price RM 1,000 (RM 299 promo limited until January 2027)",
+            "STiM 2026 Edition unites a 30-second timetable engine with the 1-Click Relief Teacher Module inside one 100% offline desktop app (Windows & macOS). Handles 19 smart constraints (14 mandatory + 5 tunable), morning/afternoon sessions, dual-bell staggered breaks, 15-min PKR, concurrent pairs (PI/PM, BA/BKD), multi-teacher collaboration (Tasmik, ANM), combined classes, special rooms, Drag & Drop slot locking, one-click WhatsApp relief copy, school-logo A4 print packs, 4-in-1 relief slips, and Excel (.xlsx) export.",
+          pricingNote: "One-time lifetime purchase · Normal RM 1,000 (RM 299 promo until January 2027)",
           imageAlt: "STiM 2026 Edition — Automated School Timetables & Relief in 30 Seconds",
-          deliveryMethod: "Windows & macOS installer links, lifetime license, and quick-start guide delivered via email.",
-          compatibility: "Windows & macOS (100% Offline · Local School Data Privacy)",
+          deliveryMethod: "Windows & macOS installer links, lifetime license, and quick-start guide sent via email.",
+          compatibility: "Windows & macOS (100% Offline · Private Local Data)",
           tags: [
             "30-Sec Auto Generation",
             "1-Click Relief Module",
             "100% Offline (Win & Mac)",
             "Lifetime One-Time License",
-            "Continuous School Updates"
+            "Continuous Updates"
           ],
           highlights: [
-            "30-Second Smart Auto-Generator (0 Clashes): Enforces 14 Hard Constraints, teacher caps, staggered dual-bell breaks, 15-min PKR, morning/afternoon sessions & blocked slots.",
-            "New 1-Click Relief Teacher Module: Smart Suggestion Board scores available teachers fairly by load & monthly history, copies WhatsApp summary & prints 4-in-1 slips.",
-            "Collaboration, Concurrent Subjects & Special Rooms: Supports multi-teacher classes (Tasmik/ANM), mandatory concurrent pairs (PI/PM, BA/BKD), combined classes & lab tracking.",
-            "Flexible Drag & Drop & Slot Locking: Swap slots directly on Class or Teacher views, lock specific classes/teachers before re-running, and retain version history.",
-            "School-Logo A4 Printing & Excel Export: Print official Class, Teacher, Master Grid, and 4-in-1 Relief packs ready for admin sign-off, or export straight to .xlsx.",
-            "One-Time Lifetime License & Continuous Updates: Runs 100% offline on Windows & macOS with private local data, zero subscriptions, and ongoing school-focused updates."
+            "30-Sec Smart Auto-Generator (0 Clashes): 14 hard constraints, teacher caps, dual-bell breaks & 15m PKR.",
+            "1-Click Relief Module: Fair scoring by load & monthly history, instant WhatsApp copy & 4-in-1 slips.",
+            "Concurrent Pairs & Special Rooms: Supports PI/PM, BA/BKD, Tasmik/ANM collaboration, combined classes & labs.",
+            "Drag & Drop + Slot Locking: Swap periods directly on Class or Teacher grids with version history.",
+            "School-Logo A4 & Excel (.xlsx): Full packs for Class, Teacher, Master Grid, A4 Relief & 4-in-1 Slips.",
+            "One-Time Lifetime License: 100% offline on Windows & macOS with continuous free school updates."
           ],
           deliverables: [
-            "Full STiM 2026 Edition desktop license (Windows & macOS · 100% Offline) — one-time purchase for lifetime",
-            "30-Second Auto Timetable Engine (19 Smart Constraints) & New 1-Click Relief Teacher Module",
+            "Full STiM 2026 desktop license (Windows & macOS · 100% Offline) — one-time lifetime purchase",
+            "30-Second Auto Timetable Engine (19 Smart Constraints) & 1-Click Relief Teacher Module",
             "Continuous free updates tailored to Malaysian school operations",
-            "Official school-logo A4 Print Center (Class, Teacher, Master Grid, Relief & 4-in-1 Slips) + Excel (.xlsx) Export",
-            "Quick-start manual & direct technical support from Cikgu Jay Resources"
+            "Official school-logo A4 Print Center (Class, Teacher, Master Grid, Relief & 4-in-1 Slips) + Excel (.xlsx)",
+            "Quick-start guide & direct support from Cikgu Jay Resources (Email & Official STiM Telegram)"
           ],
           idealFor: "Senior Assistants (Admin), Timetable Coordinators & School Leaders (SK / SMK / SJK)"
         }
@@ -1127,7 +1127,7 @@
       : "";
 
     const checkoutBtnHtml = liveCheckout
-      ? `<a href="${escapeHtml(rawProduct.checkoutUrl.trim())}" class="btn btn--navy">
+      ? `<a href="${escapeHtml(rawProduct.checkoutUrl.trim())}" target="_blank" rel="noopener noreferrer" class="btn btn--mint">
           <span>${escapeHtml(ui.purchaseNow)}</span>
           <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1139,6 +1139,10 @@
     return `
       <article class="product-flagship" data-product-id="${escapeHtml(p.id)}">
         <div class="product-flagship__media">
+          <div class="window-chrome-bar" aria-hidden="true">
+            <div class="window-chrome-dots"><span></span><span></span><span></span></div>
+            <span class="window-chrome-title">STiM v2.0 — ${escapeHtml(p.slides.length)} ${escapeHtml(ui.screensUnit)}</span>
+          </div>
           ${renderProductCarousel(rawProduct, { variant: "flagship", showThumbs: true, eagerFirst: true })}
         </div>
         <div class="product-flagship__content">
@@ -1563,8 +1567,12 @@
       `
       : liveCheckout
         ? `
-        <a href="${escapeHtml(rawProduct.checkoutUrl.trim())}" class="btn btn--navy btn--full">
+        <a href="${escapeHtml(rawProduct.checkoutUrl.trim())}" target="_blank" rel="noopener noreferrer" class="btn btn--mint btn--full">
           ${escapeHtml(ui.checkoutActiveCta)}
+        </a>
+        <a href="https://t.me/+88J_rELDVDQ2MTQ1" target="_blank" rel="noopener noreferrer" class="btn btn--telegram btn--full">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/></svg>
+          <span>${escapeHtml(getLang() === "en" ? "Official STiM Telegram" : "Telegram Rasmi STiM")}</span>
         </a>
         <a href="${escapeHtml(contactInquiryHref)}" class="btn btn--outline btn--full">
           ${escapeHtml(ui.inquireLicensingCta)}
@@ -1780,4 +1788,5 @@
   window.CJR.initHeroShowcase = initHeroShowcase;
   window.CJR.initProductCatalog = initProductCatalog;
   window.CJR.initProductDetailsPage = initProductDetailsPage;
+  window.CJR.openLightbox = openLightbox;
 })();

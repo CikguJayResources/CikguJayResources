@@ -1,11 +1,13 @@
 /**
  * ==========================================================================
- * CIKGU JAY RESOURCES — MAIN INTERACTIONS, ACCORDION, MOTION & FORMS
+ * CIKGU JAY RESOURCES — MAIN INTERACTIONS, KPI COUNTERS, ACCORDION & FORMS
  * ==========================================================================
  */
 
 (function () {
   "use strict";
+
+  const SUPPORT_EMAILS = "jaypah2@gmail.com,ahmedbaihaki01@gmail.com";
 
   /* --------------------------------------------------------------------------
      1. Accessible FAQ Accordion
@@ -66,8 +68,8 @@
         });
       },
       {
-        rootMargin: "0px 0px -40px 0px",
-        threshold: 0.08
+        rootMargin: "0px 0px -30px 0px",
+        threshold: 0.06
       }
     );
 
@@ -75,155 +77,73 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. Bilingual Contact & Licensing Inquiry Form Handler
+     3. Smooth KPI Metric Count-Up (Lucif AI Metric Strip Motion)
      -------------------------------------------------------------------------- */
+  function initKpiCounters() {
+    const counters = document.querySelectorAll("[data-kpi-target]");
+    if (!counters.length) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      return;
+    }
+
+    function animateCounter(el) {
+      const target = parseInt(el.getAttribute("data-kpi-target"), 10);
+      if (Number.isNaN(target) || target <= 0) return;
+
+      const duration = 900;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          el.textContent = String(target);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+
+    counters.forEach((el) => observer.observe(el));
+  }
+
   /* --------------------------------------------------------------------------
-     4. Scroll-Triggered Autoplay Video & Sound Controller
-     Autoplays the video whenever the user scrolls into view (muted, browser compliant),
-     pauses when scrolled away, and avoids conflicting with native <video controls>.
+     4. Bento Screenshot Preview Delegation -> Fullscreen STiM Lightbox
      -------------------------------------------------------------------------- */
-  function initVideoScrollAutoplay() {
-    const videos = document.querySelectorAll("video.video-element");
-    if (!videos.length) return;
-
-    videos.forEach(function (video) {
-      if (video.getAttribute("data-video-bound") === "true") return;
-      video.setAttribute("data-video-bound", "true");
-
-      const frameCard = video.closest(".video-frame-card") || document.getElementById("video-frame-card");
-      const soundToggle = frameCard
-        ? frameCard.querySelector(".video-sound-btn")
-        : document.getElementById("video-sound-toggle");
-      const centerPlayBtn = frameCard
-        ? frameCard.querySelector(".video-center-play-btn")
-        : document.getElementById("video-center-play");
-      const badgeTag = frameCard
-        ? frameCard.querySelector(".video-badge-pill")
-        : document.getElementById("video-badge-tag");
-
-      // Enforce muted & playsinline attributes for universal browser autoplay support
-      video.defaultMuted = true;
-      video.muted = true;
-      video.playsInline = true;
-      video.setAttribute("muted", "");
-      video.setAttribute("playsinline", "");
-      video.setAttribute("webkit-playsinline", "");
-
-      function syncPlaybackUI() {
-        const isPlaying = !video.paused && !video.ended;
-        if (frameCard) frameCard.classList.toggle("is-paused", !isPlaying);
-        if (badgeTag) badgeTag.style.opacity = isPlaying ? "0" : "1";
-      }
-
-      function updateSoundUI() {
-        if (!soundToggle) return;
-        const soundIcon = soundToggle.querySelector(".sound-icon");
-        const soundText = soundToggle.querySelector(".sound-text");
-        if (video.muted || video.volume === 0) {
-          soundToggle.classList.remove("is-unmuted");
-          if (soundText) soundText.textContent = soundToggle.getAttribute("data-text-unmute") || "Hidupkan Suara";
-          if (soundIcon) {
-            soundIcon.innerHTML =
-              '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
-          }
-        } else {
-          soundToggle.classList.add("is-unmuted");
-          if (soundText) soundText.textContent = soundToggle.getAttribute("data-text-mute") || "Senyapkan";
-          if (soundIcon) {
-            soundIcon.innerHTML =
-              '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
-          }
-        }
-      }
-
-      function playVideo(allowMutedFallback) {
-        const p = video.play();
-        if (p !== undefined) {
-          p.then(function () {
-            syncPlaybackUI();
-          }).catch(function () {
-            if (allowMutedFallback !== false && !video.muted) {
-              video.muted = true;
-              updateSoundUI();
-              const retry = video.play();
-              if (retry !== undefined) {
-                retry.then(syncPlaybackUI).catch(syncPlaybackUI);
-              }
-            } else {
-              syncPlaybackUI();
-            }
-          });
-        } else {
-          syncPlaybackUI();
-        }
-      }
-
-      function pauseVideo() {
-        if (!video.paused) {
-          video.pause();
-        }
-        syncPlaybackUI();
-      }
-
-      video.addEventListener("play", syncPlaybackUI);
-      video.addEventListener("playing", syncPlaybackUI);
-      video.addEventListener("pause", syncPlaybackUI);
-      video.addEventListener("ended", syncPlaybackUI);
-      video.addEventListener("volumechange", updateSoundUI);
-
-      if (centerPlayBtn) {
-        centerPlayBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          playVideo(true);
-        });
-      }
-
-      if (soundToggle) {
-        soundToggle.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          video.muted = !video.muted;
-          if (!video.muted && video.volume === 0) {
-            video.volume = 1;
-          }
-          updateSoundUI();
-          if (video.paused) {
-            playVideo(false);
-          }
-        });
-      }
-
-      updateSoundUI();
-      syncPlaybackUI();
-
-      // Autoplay every time user scrolls the video into view; pause when out of view
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                playVideo(true);
-              } else {
-                pauseVideo();
-              }
-            });
-          },
-          {
-            rootMargin: "0px 0px -20px 0px",
-            threshold: 0.15
-          }
-        );
-        observer.observe(video);
-      } else {
-        playVideo(true);
+  function initBentoSlidePreviews() {
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-open-slide]");
+      if (!btn) return;
+      const slideIndex = parseInt(btn.getAttribute("data-open-slide") || "0", 10);
+      if (window.CJR && typeof window.CJR.openLightbox === "function") {
+        window.CJR.openLightbox("stim", Number.isNaN(slideIndex) ? 0 : slideIndex);
       }
     });
   }
 
-  window.CJR = window.CJR || {};
-  window.CJR.initVideoScrollAutoplay = initVideoScrollAutoplay;
-
+  /* --------------------------------------------------------------------------
+     5. Bilingual Dual-Email Contact & Licensing Form Handler
+     -------------------------------------------------------------------------- */
   function initContactForm() {
     const form = document.getElementById("cjr-contact-form");
     if (!form) return;
@@ -285,6 +205,7 @@
       const mailBody = encodeURIComponent(
         `Nama / Name: ${name}\nE-mel / Email: ${email}\nTopik / Topic: ${topic}\n\nMesej / Message:\n${message}`
       );
+      const mailtoUrl = `mailto:${SUPPORT_EMAILS}?subject=${mailSubject}&body=${mailBody}`;
 
       if (feedbackEl) {
         const i18n = window.CJR && window.CJR.i18n;
@@ -293,31 +214,24 @@
         const readyLink = i18n ? i18n.t("contactPage.form.readyLink") : "Open email";
         feedbackEl.innerHTML = `
           <strong>${readyStrong}</strong> ${readyBody}
-          <a href="mailto:jaypah2@gmail.com?subject=${mailSubject}&body=${mailBody}" style="text-decoration: underline; font-weight: 700;">${readyLink}</a>.
+          <a href="${mailtoUrl}" style="text-decoration: underline; font-weight: 700;">${readyLink}</a>.
         `;
         feedbackEl.classList.add("is-visible");
       }
 
-      window.location.href = `mailto:jaypah2@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+      window.location.href = mailtoUrl;
     });
   }
 
   /* --------------------------------------------------------------------------
-     4. Bootstrap Page Modules
+     6. Bootstrap Page Modules
      -------------------------------------------------------------------------- */
   function initApp() {
     if (window.CJR) {
-      if (typeof window.CJR.initHeroShowcase === "function") {
-        window.CJR.initHeroShowcase("#hero-suite-cards");
-      }
-
       const homeGrid = document.getElementById("featured-product-grid");
       if (homeGrid) {
         window.CJR.initProductCatalog({
           gridSelector: "#featured-product-grid",
-          pillsSelector: "#featured-category-pills",
-          searchSelector: "#featured-catalog-search",
-          countSelector: "#featured-catalog-count",
           featuredOnly: true,
           editorialShowcase: true
         });
@@ -327,21 +241,21 @@
       if (fullCatalogGrid) {
         window.CJR.initProductCatalog({
           gridSelector: "#full-product-grid",
-          pillsSelector: "#full-category-pills",
-          searchSelector: "#full-catalog-search",
-          countSelector: "#full-catalog-count",
           featuredOnly: false,
           editorialShowcase: true
         });
       }
 
-      window.CJR.initProductDetailsPage();
+      if (typeof window.CJR.initProductDetailsPage === "function") {
+        window.CJR.initProductDetailsPage();
+      }
     }
 
     initFaqAccordion();
     initScrollReveal();
+    initKpiCounters();
+    initBentoSlidePreviews();
     initContactForm();
-    initVideoScrollAutoplay();
   }
 
   if (document.readyState === "loading") {

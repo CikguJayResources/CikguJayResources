@@ -12,13 +12,15 @@
     const toggleBtn = document.getElementById("nav-toggle");
     const drawer = document.getElementById("mobile-drawer");
 
-    // 1. Sticky Scroll Elevation
+    // 1. Sticky Scroll Elevation & Deferred Floating Telegram Pill
+    const floatingTg = document.querySelector(".floating-telegram--deferred");
+
     function handleScroll() {
-      if (!header) return;
-      if (window.scrollY > 12) {
-        header.classList.add("is-scrolled");
-      } else {
-        header.classList.remove("is-scrolled");
+      if (header) {
+        header.classList.toggle("is-scrolled", window.scrollY > 12);
+      }
+      if (floatingTg) {
+        floatingTg.classList.toggle("is-visible", window.scrollY > 340);
       }
     }
 
