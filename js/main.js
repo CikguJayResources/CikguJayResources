@@ -377,8 +377,8 @@
       if (isSubmitting) return;
 
       // Honeypot check: silently ignore automated bot fills
-      const honey = form.querySelector('input[name="_honey"]');
-      if (honey && honey.value.trim() !== "") return;
+      const honey = form.querySelector('input[name="botcheck"]');
+      if (honey && honey.checked) return;
 
       const check = validateFields();
       if (!check.valid) {
@@ -398,13 +398,16 @@
         (window.CJR_CONTACT_ENDPOINT && String(window.CJR_CONTACT_ENDPOINT).trim()) ||
         form.getAttribute("data-endpoint") ||
         "";
+      const accessKey =
+        (window.CJR_WEB3FORMS_KEY && String(window.CJR_WEB3FORMS_KEY).trim()) ||
+        (form.getAttribute("data-access-key") || "").trim();
       const ccTarget = form.getAttribute("data-cc") || CC_EMAIL;
       const fallbackMailto = buildMailtoFallback(name, email, topic, message);
 
-      if (!endpoint) {
+      if (!endpoint || (endpoint.includes("web3forms.com") && !accessKey)) {
         showFeedback(
-          "error",
-          `<strong>${tr("contactPage.form.errConfigTitle", "Penghantaran borang belum dikonfigurasi.")}</strong> <a href="${fallbackMailto}">${tr("contactPage.form.fallbackMail", "Buka aplikasi e-mel")}</a>.`
+          "warning",
+          `<strong>${tr("contactPage.form.errConfigTitle", "Penghantaran borang belum dikonfigurasi.")}</strong> <a href="${fallbackMailto}">${tr("contactPage.form.fallbackMail", "Buka aplikasi e-mel")}</a> ${tr("contactPage.form.orTelegram", "atau hubungi")} <a href="${TELEGRAM_URL}" target="_blank" rel="noopener noreferrer">Telegram Rasmi STiM</a>.`
         );
         return;
       }
@@ -416,18 +419,26 @@
       const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
       try {
-        const payload = {
-          name,
-          email,
-          topic,
-          message,
-          _replyto: email,
-          _cc: ccTarget,
-          _subject: `[Cikgu Jay Resources] ${topic} — ${name}`,
-          _template: "table",
-          _captcha: "false",
-          _honey: ""
-        };
+        const payload = endpoint.includes("web3forms.com")
+          ? {
+              access_key: accessKey,
+              subject: `[Cikgu Jay Resources] ${topic} — ${name}`,
+              from_name: "Cikgu Jay Resources",
+              name,
+              email,
+              topic,
+              message: `${message}\n\n---\nCC Rujukan: ${ccTarget}`,
+              botcheck: false
+            }
+          : {
+              name,
+              email,
+              topic,
+              message,
+              _replyto: email,
+              _cc: ccTarget,
+              _subject: `[Cikgu Jay Resources] ${topic} — ${name}`
+            };
 
         const response = await fetch(endpoint, {
           method: "POST",
