@@ -1,26 +1,46 @@
 /**
  * ==========================================================================
- * CIKGU JAY RESOURCES — MAIN INTERACTIONS, KPI COUNTERS, ACCORDION & FORMS
+ * CIKGU JAY RESOURCES — MAIN INTERACTIONS, KPI COUNTERS, ACCORDION & EMAIL
  * ==========================================================================
  */
 
 (function () {
   "use strict";
 
-  const SUPPORT_EMAILS = "jaypah2@gmail.com,ahmedbaihaki01@gmail.com";
+  const PRIMARY_EMAIL = "jaypah2@gmail.com";
+  const CC_EMAIL = "ahmedbaihaki01@gmail.com";
+  const TELEGRAM_URL = "https://t.me/+88J_rELDVDQ2MTQ1";
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function tr(key, fallback) {
+    if (window.CJR && window.CJR.i18n && typeof window.CJR.i18n.t === "function") {
+      const val = window.CJR.i18n.t(key);
+      if (val !== null && val !== undefined) return val;
+    }
+    return fallback;
+  }
 
   /* --------------------------------------------------------------------------
-     1. Accessible FAQ Accordion
+     1. Accessible FAQ Accordion (with cross-browser .is-open on .faq-item)
      -------------------------------------------------------------------------- */
   function initFaqAccordion() {
     const triggers = document.querySelectorAll(".faq-trigger");
     if (!triggers.length) return;
+
+    // Sync initial .faq-item.is-open state for browsers without :has()
+    triggers.forEach((trigger) => {
+      const item = trigger.closest(".faq-item");
+      if (item && trigger.getAttribute("aria-expanded") === "true") {
+        item.classList.add("is-open");
+      }
+    });
 
     triggers.forEach((trigger) => {
       trigger.addEventListener("click", function () {
         const isExpanded = trigger.getAttribute("aria-expanded") === "true";
         const panelId = trigger.getAttribute("aria-controls");
         const panel = panelId ? document.getElementById(panelId) : null;
+        const item = trigger.closest(".faq-item");
 
         const parentAccordion = trigger.closest(".faq-accordion");
         if (parentAccordion && !isExpanded) {
@@ -30,14 +50,16 @@
               const otherPanelId = other.getAttribute("aria-controls");
               const otherPanel = otherPanelId ? document.getElementById(otherPanelId) : null;
               if (otherPanel) otherPanel.classList.remove("is-open");
+              const otherItem = other.closest(".faq-item");
+              if (otherItem) otherItem.classList.remove("is-open");
             }
           });
         }
 
-        trigger.setAttribute("aria-expanded", !isExpanded ? "true" : "false");
-        if (panel) {
-          panel.classList.toggle("is-open", !isExpanded);
-        }
+        const nextState = !isExpanded;
+        trigger.setAttribute("aria-expanded", nextState ? "true" : "false");
+        if (panel) panel.classList.toggle("is-open", nextState);
+        if (item) item.classList.toggle("is-open", nextState);
       });
     });
   }
@@ -69,7 +91,7 @@
       },
       {
         rootMargin: "0px 0px -30px 0px",
-        threshold: 0.06
+        threshold: 0.05
       }
     );
 
@@ -77,7 +99,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. Smooth KPI Metric Count-Up (Lucif AI Metric Strip Motion)
+     3. Smooth KPI Metric Count-Up
      -------------------------------------------------------------------------- */
   function initKpiCounters() {
     const counters = document.querySelectorAll("[data-kpi-target]");
@@ -142,26 +164,189 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. Bilingual Dual-Email Contact & Licensing Form Handler
+     5. One-Tap Copy Email Buttons on Contact Page
+     -------------------------------------------------------------------------- */
+  function initCopyEmailButtons() {
+    const buttons = document.querySelectorAll("[data-copy-email]");
+    if (!buttons.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", async function () {
+        const email = btn.getAttribute("data-copy-email");
+        if (!email) return;
+
+        let copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(email);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const temp = document.createElement("textarea");
+          temp.value = email;
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.opacity = "0";
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_) {
+            copied = false;
+          }
+          document.body.removeChild(temp);
+        }
+
+        const labelEl = btn.querySelector("span") || btn;
+        const originalText = tr("contactPage.copy", "Salin");
+        labelEl.textContent = copied
+          ? tr("contactPage.copied", "Disalin!")
+          : email;
+        btn.classList.toggle("is-copied", copied);
+
+        window.setTimeout(() => {
+          labelEl.textContent = tr("contactPage.copy", originalText);
+          btn.classList.remove("is-copied");
+        }, 2000);
+      });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     6. Real HTTP Contact Form Delivery, Validation, Loading & Error Handling
+     Never displays success unless the server explicitly accepts submission.
      -------------------------------------------------------------------------- */
   function initContactForm() {
     const form = document.getElementById("cjr-contact-form");
     if (!form) return;
 
+    const nameInput = document.getElementById("inquiry-name");
+    const emailInput = document.getElementById("inquiry-email");
     const subjectSelect = document.getElementById("inquiry-topic");
     const messageInput = document.getElementById("inquiry-message");
+    const submitBtn = document.getElementById("contact-submit-btn");
+    const submitLabel = submitBtn ? submitBtn.querySelector(".btn-label") : null;
     const feedbackEl = document.getElementById("contact-form-feedback");
 
     const params = new URLSearchParams(window.location.search);
     const productParam = params.get("product");
     const topicParam = params.get("topic");
     let userEditedMessage = false;
+    let isSubmitting = false;
 
-    if (messageInput) {
-      messageInput.addEventListener("input", function () {
-        userEditedMessage = true;
-      });
+    function setFieldError(input, errId, msg) {
+      const errEl = document.getElementById(errId);
+      if (input) {
+        input.setAttribute("aria-invalid", msg ? "true" : "false");
+        input.classList.toggle("is-invalid", Boolean(msg));
+      }
+      if (errEl) {
+        errEl.textContent = msg || "";
+      }
     }
+
+    function clearAllFieldErrors() {
+      setFieldError(nameInput, "err-inquiry-name", "");
+      setFieldError(emailInput, "err-inquiry-email", "");
+      setFieldError(messageInput, "err-inquiry-message", "");
+    }
+
+    function validateFields() {
+      let firstInvalid = null;
+      const nameVal = (nameInput?.value || "").trim();
+      const emailVal = (emailInput?.value || "").trim();
+      const msgVal = (messageInput?.value || "").trim();
+
+      if (nameVal.length < 2) {
+        setFieldError(
+          nameInput,
+          "err-inquiry-name",
+          tr("contactPage.form.errName", "Sila masukkan nama penuh atau nama sekolah (sekurang-kurangnya 2 aksara).")
+        );
+        firstInvalid = firstInvalid || nameInput;
+      } else {
+        setFieldError(nameInput, "err-inquiry-name", "");
+      }
+
+      if (!EMAIL_REGEX.test(emailVal)) {
+        setFieldError(
+          emailInput,
+          "err-inquiry-email",
+          tr("contactPage.form.errEmail", "Sila masukkan alamat e-mel yang sah (cth: nama@moe-dl.edu.my).")
+        );
+        firstInvalid = firstInvalid || emailInput;
+      } else {
+        setFieldError(emailInput, "err-inquiry-email", "");
+      }
+
+      if (msgVal.length < 10) {
+        setFieldError(
+          messageInput,
+          "err-inquiry-message",
+          tr("contactPage.form.errMessage", "Sila tulis mesej sekurang-kurangnya 10 aksara supaya kami dapat membantu dengan tepat.")
+        );
+        firstInvalid = firstInvalid || messageInput;
+      } else {
+        setFieldError(messageInput, "err-inquiry-message", "");
+      }
+
+      return {
+        valid: !firstInvalid,
+        firstInvalid,
+        values: { name: nameVal, email: emailVal, message: msgVal }
+      };
+    }
+
+    function setLoadingState(loading) {
+      isSubmitting = loading;
+      if (!submitBtn) return;
+      submitBtn.disabled = loading;
+      submitBtn.classList.toggle("is-loading", loading);
+      submitBtn.setAttribute("aria-busy", loading ? "true" : "false");
+      if (submitLabel) {
+        submitLabel.textContent = loading
+          ? tr("contactPage.form.sending", "Menghantar pertanyaan...")
+          : tr("contactPage.form.submit", "Hantar Pertanyaan");
+      }
+    }
+
+    function showFeedback(variant, htmlContent) {
+      if (!feedbackEl) return;
+      feedbackEl.classList.remove(
+        "is-visible",
+        "form-feedback--success",
+        "form-feedback--error",
+        "form-feedback--warning"
+      );
+      feedbackEl.innerHTML = htmlContent;
+      feedbackEl.classList.add("is-visible", `form-feedback--${variant}`);
+    }
+
+    function buildMailtoFallback(name, email, topic, message) {
+      const mailSubject = encodeURIComponent(`[Cikgu Jay Resources] ${topic} — ${name}`);
+      const mailBody = encodeURIComponent(
+        `Nama / Name: ${name}\nE-mel / Email: ${email}\nTopik / Topic: ${topic}\n\nMesej / Message:\n${message}`
+      );
+      return `mailto:${PRIMARY_EMAIL}?cc=${encodeURIComponent(CC_EMAIL)}&subject=${mailSubject}&body=${mailBody}`;
+    }
+
+    [
+      [nameInput, "err-inquiry-name"],
+      [emailInput, "err-inquiry-email"],
+      [messageInput, "err-inquiry-message"]
+    ].forEach(([input, errId]) => {
+      if (!input) return;
+      input.addEventListener("input", function () {
+        if (input === messageInput) userEditedMessage = true;
+        if (input.classList.contains("is-invalid")) {
+          setFieldError(input, errId, "");
+        }
+      });
+    });
 
     function applyProductPrefill() {
       if (!productParam || !window.CJR || typeof window.CJR.getProductById !== "function") {
@@ -175,10 +360,7 @@
         const locProd = window.CJR.getLocalizedProduct
           ? window.CJR.getLocalizedProduct(rawProd)
           : rawProd;
-        const prefix =
-          window.CJR.i18n && window.CJR.i18n.t
-            ? window.CJR.i18n.t("contactPage.form.prefill")
-            : "";
+        const prefix = tr("contactPage.form.prefill", "");
         messageInput.value = `${prefix}${locProd.name} (${locProd.fullName}).`;
       }
     }
@@ -190,41 +372,130 @@
       if (topicParam === "notify") subjectSelect.value = "upcoming";
     }
 
-    form.addEventListener("submit", function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
-      const name = (document.getElementById("inquiry-name")?.value || "").trim();
-      const email = (document.getElementById("inquiry-email")?.value || "").trim();
-      const topic = subjectSelect
-        ? subjectSelect.options[subjectSelect.selectedIndex].text
-        : "Inquiry";
-      const message = (messageInput?.value || "").trim();
+      if (isSubmitting) return;
 
-      if (!name || !email || !message) return;
+      // Honeypot check: silently ignore automated bot fills
+      const honey = form.querySelector('input[name="_honey"]');
+      if (honey && honey.value.trim() !== "") return;
 
-      const mailSubject = encodeURIComponent(`[Cikgu Jay Resources] ${topic} — ${name}`);
-      const mailBody = encodeURIComponent(
-        `Nama / Name: ${name}\nE-mel / Email: ${email}\nTopik / Topic: ${topic}\n\nMesej / Message:\n${message}`
-      );
-      const mailtoUrl = `mailto:${SUPPORT_EMAILS}?subject=${mailSubject}&body=${mailBody}`;
-
-      if (feedbackEl) {
-        const i18n = window.CJR && window.CJR.i18n;
-        const readyStrong = i18n ? i18n.t("contactPage.form.readyStrong") : "Draft ready.";
-        const readyBody = i18n ? i18n.t("contactPage.form.readyBody") : "";
-        const readyLink = i18n ? i18n.t("contactPage.form.readyLink") : "Open email";
-        feedbackEl.innerHTML = `
-          <strong>${readyStrong}</strong> ${readyBody}
-          <a href="${mailtoUrl}" style="text-decoration: underline; font-weight: 700;">${readyLink}</a>.
-        `;
-        feedbackEl.classList.add("is-visible");
+      const check = validateFields();
+      if (!check.valid) {
+        if (check.firstInvalid) check.firstInvalid.focus();
+        showFeedback(
+          "error",
+          `<strong>${tr("contactPage.form.errValidationTitle", "Sila semak maklumat borang.")}</strong> ${tr("contactPage.form.errValidationBody", "Lengkapkan ruangan bertanda merah sebelum menghantar.")}`
+        );
+        return;
       }
 
-      window.location.href = mailtoUrl;
+      const { name, email, message } = check.values;
+      const topic = subjectSelect
+        ? subjectSelect.options[subjectSelect.selectedIndex].text
+        : "Pertanyaan STiM";
+      const endpoint =
+        (window.CJR_CONTACT_ENDPOINT && String(window.CJR_CONTACT_ENDPOINT).trim()) ||
+        form.getAttribute("data-endpoint") ||
+        "";
+      const ccTarget = form.getAttribute("data-cc") || CC_EMAIL;
+      const fallbackMailto = buildMailtoFallback(name, email, topic, message);
+
+      if (!endpoint) {
+        showFeedback(
+          "error",
+          `<strong>${tr("contactPage.form.errConfigTitle", "Penghantaran borang belum dikonfigurasi.")}</strong> <a href="${fallbackMailto}">${tr("contactPage.form.fallbackMail", "Buka aplikasi e-mel")}</a>.`
+        );
+        return;
+      }
+
+      setLoadingState(true);
+      if (feedbackEl) feedbackEl.classList.remove("is-visible");
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+      try {
+        const payload = {
+          name,
+          email,
+          topic,
+          message,
+          _replyto: email,
+          _cc: ccTarget,
+          _subject: `[Cikgu Jay Resources] ${topic} — ${name}`,
+          _template: "table",
+          _captcha: "false",
+          _honey: ""
+        };
+
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        window.clearTimeout(timeoutId);
+
+        let data = null;
+        try {
+          data = await response.json();
+        } catch (_) {
+          data = null;
+        }
+
+        const accepted =
+          response.ok &&
+          data !== null &&
+          (data.success === true || String(data.success).toLowerCase() === "true");
+
+        if (accepted) {
+          form.reset();
+          userEditedMessage = false;
+          clearAllFieldErrors();
+          showFeedback(
+            "success",
+            `<strong>${tr("contactPage.form.successTitle", "Pertanyaan anda berjaya dihantar!")}</strong> ${tr("contactPage.form.successBody", "Mesej telah diterima oleh meja sokongan STiM (jaypah2@gmail.com & ahmedbaihaki01@gmail.com). Kami akan membalas dalam 1–2 hari bekerja.")}`
+          );
+          return;
+        }
+
+        const serverMsg = data && data.message ? String(data.message) : "";
+        const needsActivation = /activate|activation|confirm/i.test(serverMsg);
+
+        if (needsActivation) {
+          showFeedback(
+            "warning",
+            `<strong>${tr("contactPage.form.activationTitle", "Pengaktifan sekali sahaja diperlukan oleh pentadbir.")}</strong> ${tr("contactPage.form.activationBody", "Pautan pengaktifan telah dihantar ke jaypah2@gmail.com. Buat sementara waktu, anda boleh")} <a href="${fallbackMailto}">${tr("contactPage.form.fallbackMail", "hantar melalui aplikasi e-mel")}</a> ${tr("contactPage.form.orTelegram", "atau hubungi")} <a href="${TELEGRAM_URL}" target="_blank" rel="noopener noreferrer">Telegram Rasmi STiM</a>.`
+          );
+        } else {
+          showFeedback(
+            "error",
+            `<strong>${tr("contactPage.form.errSendTitle", "Penghantaran gagal diterima pelayan.")}</strong> ${tr("contactPage.form.errSendBody", "Sila cuba lagi sebentar lagi, atau gunakan")} <a href="${fallbackMailto}">${tr("contactPage.form.fallbackMail", "aplikasi e-mel terus")}</a> ${tr("contactPage.form.orTelegram", "atau hubungi")} <a href="${TELEGRAM_URL}" target="_blank" rel="noopener noreferrer">Telegram Rasmi STiM</a>.`
+          );
+        }
+      } catch (err) {
+        window.clearTimeout(timeoutId);
+        const isTimeout = err && err.name === "AbortError";
+        const reason = isTimeout
+          ? tr("contactPage.form.errTimeout", "Sambungan tamat masa (timeout). Sila semak internet anda dan cuba lagi.")
+          : tr("contactPage.form.errNetwork", "Tidak dapat menghubungi pelayan e-mel buat masa ini. Sila semak sambungan internet anda.");
+        showFeedback(
+          "error",
+          `<strong>${tr("contactPage.form.errSendTitle", "Penghantaran gagal.")}</strong> ${reason} ${tr("contactPage.form.errFallbackLead", "Sebagai alternatif, anda boleh")} <a href="${fallbackMailto}">${tr("contactPage.form.fallbackMail", "buka aplikasi e-mel")}</a> ${tr("contactPage.form.orTelegram", "atau hubungi")} <a href="${TELEGRAM_URL}" target="_blank" rel="noopener noreferrer">Telegram Rasmi STiM</a>.`
+        );
+      } finally {
+        setLoadingState(false);
+      }
     });
   }
 
   /* --------------------------------------------------------------------------
-     6. Bootstrap Page Modules
+     7. Bootstrap Page Modules
      -------------------------------------------------------------------------- */
   function initApp() {
     if (window.CJR) {
@@ -255,6 +526,7 @@
     initScrollReveal();
     initKpiCounters();
     initBentoSlidePreviews();
+    initCopyEmailButtons();
     initContactForm();
   }
 

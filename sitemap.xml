@@ -1,52 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/</loc>
+    <loc>https://cikgujayresources.my/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/products.html</loc>
+    <loc>https://cikgujayresources.my/pages/products.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/product-details.html?id=e-guru-ganti</loc>
+    <loc>https://cikgujayresources.my/pages/product-details.html?id=stim</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/product-details.html?id=e-opr</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/product-details.html?id=stim</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/about.html</loc>
+    <loc>https://cikgujayresources.my/pages/about.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/faq.html</loc>
+    <loc>https://cikgujayresources.my/pages/faq.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/contact.html</loc>
+    <loc>https://cikgujayresources.my/pages/contact.html</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/privacy.html</loc>
+    <loc>https://cikgujayresources.my/pages/privacy.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://cikgujayresources.github.io/CikguJayResources/pages/terms.html</loc>
+    <loc>https://cikgujayresources.my/pages/terms.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
