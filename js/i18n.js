@@ -132,6 +132,20 @@
       "compare.after.4": "Beban mengajar dan sejarah relif direkod automatik dengan skor telus.",
       "compare.after.5": "Cetak pek A4 berlogo sekolah dan eksport Excel (.xlsx) 100% luar talian.",
 
+      /* Section: Customer Experiences & Testimonials */
+      "testimonials.index": "Pengalaman & Testimoni",
+      "testimonials.title1": "Pengalaman Sebenar",
+      "testimonials.title2": "Pengguna STiM.",
+      "testimonials.tab.pc": "Sokongan & Konsultasi Pelanggan",
+      "testimonials.tab.yb": "Kisah Kejayaan Pengguna",
+      "testimonials.pc.desc": "Bimbingan dan sokongan bersama pengguna STiM, daripada pertanyaan awal sehingga penyelesaian masalah.",
+      "testimonials.yb.desc": "Pengalaman sebenar warga pendidik yang berjaya menghasilkan jadual waktu sekolah menggunakan STiM.",
+      "testimonials.pc.alt": "Perbualan sokongan & konsultasi pelanggan STiM",
+      "testimonials.yb.alt": "Maklum balas kejayaan pengguna STiM",
+      "testimonials.cta.title": "Bersedia untuk memudahkan pengurusan jadual waktu sekolah anda?",
+      "testimonials.cta.whatsapp": "Hubungi Kami via WhatsApp",
+      "testimonials.cta.telegram": "Sertai Komuniti STiM",
+
       /* Section: Transparent Pricing */
       "pricing.index": "Harga Telus",
       "pricing.title1": "Bayar sekali.",
@@ -459,6 +473,20 @@
       "compare.after.3": "1-Click Relief picks fair replacements, copies WhatsApp text, and prints slips.",
       "compare.after.4": "Teaching loads and monthly relief history scored automatically.",
       "compare.after.5": "One-click school-logo A4 print packs and Excel (.xlsx) export offline.",
+
+      /* Section: Customer Experiences & Testimonials */
+      "testimonials.index": "Customer Experiences",
+      "testimonials.title1": "Real Stories From",
+      "testimonials.title2": "STiM Educators.",
+      "testimonials.tab.pc": "Customer Support & Consultation",
+      "testimonials.tab.yb": "Customer Success Stories",
+      "testimonials.pc.desc": "Bimbingan dan sokongan bersama pengguna STiM, daripada pertanyaan awal sehingga penyelesaian masalah.",
+      "testimonials.yb.desc": "Pengalaman sebenar warga pendidik yang berjaya menghasilkan jadual waktu sekolah menggunakan STiM.",
+      "testimonials.pc.alt": "STiM customer support and consultation conversation",
+      "testimonials.yb.alt": "STiM teacher success story feedback",
+      "testimonials.cta.title": "Bersedia untuk memudahkan pengurusan jadual waktu sekolah anda?",
+      "testimonials.cta.whatsapp": "Hubungi Kami via WhatsApp",
+      "testimonials.cta.telegram": "Sertai Komuniti STiM",
 
       /* Section: Transparent Pricing */
       "pricing.index": "Simple Pricing",

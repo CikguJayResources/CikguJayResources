@@ -1,0 +1,60 @@
+{
+  "pc": [
+    {
+      "id": "pc1",
+      "src": "assets/feedback/pc/PC1.webp",
+      "width": 960,
+      "height": 1607
+    },
+    {
+      "id": "pc2",
+      "src": "assets/feedback/pc/PC2.webp",
+      "width": 960,
+      "height": 1415
+    },
+    {
+      "id": "pc3",
+      "src": "assets/feedback/pc/PC3.webp",
+      "width": 960,
+      "height": 1679
+    },
+    {
+      "id": "pc4",
+      "src": "assets/feedback/pc/PC4.webp",
+      "width": 960,
+      "height": 1622
+    },
+    {
+      "id": "pc5",
+      "src": "assets/feedback/pc/PC5.webp",
+      "width": 960,
+      "height": 1441
+    },
+    {
+      "id": "pc6",
+      "src": "assets/feedback/pc/PC6.webp",
+      "width": 960,
+      "height": 1605
+    },
+    {
+      "id": "pc7",
+      "src": "assets/feedback/pc/PC7.webp",
+      "width": 960,
+      "height": 1600
+    }
+  ],
+  "yb": [
+    {
+      "id": "yb1",
+      "src": "assets/feedback/yb/YB1.webp",
+      "width": 960,
+      "height": 1627
+    },
+    {
+      "id": "yb2",
+      "src": "assets/feedback/yb/YB2.webp",
+      "width": 960,
+      "height": 1627
+    }
+  ]
+}

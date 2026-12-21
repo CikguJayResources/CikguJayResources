@@ -722,6 +722,90 @@
     </section>
 
     <!-- ======================================================================
+         G. CUSTOMER EXPERIENCES & TESTIMONIALS (PC + YB CATEGORIES)
+         ====================================================================== -->
+    <section class="testimonials-section" id="pengalaman" aria-labelledby="testimonials-heading">
+      <div class="container" id="testimonials-root">
+        <div class="section-header section-header--center reveal">
+          <div class="section-index">
+            <span class="section-index__dot" aria-hidden="true"></span>
+            <span data-i18n="testimonials.index">Pengalaman &amp; Testimoni</span>
+          </div>
+          <h2 class="section-title" id="testimonials-heading">
+            <span data-i18n="testimonials.title1">Pengalaman Sebenar</span>
+            <span class="text-mint" data-i18n="testimonials.title2">Pengguna STiM.</span>
+          </h2>
+          <p class="section-lead" id="testimonial-category-desc" data-i18n="testimonials.pc.desc">
+            Bimbingan dan sokongan bersama pengguna STiM, daripada pertanyaan awal sehingga penyelesaian masalah.
+          </p>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="testimonial-tabs reveal" role="tablist" aria-label="Kategori Testimoni STiM">
+          <button
+            type="button"
+            class="testimonial-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-testimonial-tab="pc"
+            data-i18n="testimonials.tab.pc"
+          >
+            Sokongan &amp; Konsultasi Pelanggan
+          </button>
+          <button
+            type="button"
+            class="testimonial-tab"
+            role="tab"
+            aria-selected="false"
+            data-testimonial-tab="yb"
+            data-i18n="testimonials.tab.yb"
+          >
+            Kisah Kejayaan Pengguna
+          </button>
+        </div>
+
+        <!-- Responsive Carousel -->
+        <div class="testimonial-carousel reveal">
+          <div class="testimonial-stage" id="testimonial-stage">
+            <div class="testimonial-track" id="testimonial-track"></div>
+          </div>
+
+          <div class="testimonial-controls">
+            <button type="button" class="testimonial-nav-btn" id="testimonial-prev" aria-label="Paparan sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div class="testimonial-dots" id="testimonial-dots" role="tablist" aria-label="Halaman testimoni"></div>
+            <span class="testimonial-counter" id="testimonial-counter">1 / 1</span>
+            <button type="button" class="testimonial-nav-btn" id="testimonial-next" aria-label="Paparan seterusnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Testimonial Call To Action -->
+        <div class="testimonial-cta-box reveal">
+          <p class="testimonial-cta-box__title" data-i18n="testimonials.cta.title">
+            Bersedia untuk memudahkan pengurusan jadual waktu sekolah anda?
+          </p>
+          <div class="testimonial-cta-box__actions">
+            <a href="pages/contact.html" class="btn btn--mint" data-i18n="testimonials.cta.whatsapp">
+              Hubungi Kami via WhatsApp
+            </a>
+            <a
+              href="https://t.me/+88J_rELDVDQ2MTQ1"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--telegram"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/></svg>
+              <span data-i18n="testimonials.cta.telegram">Sertai Komuniti STiM</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
          G. TRANSPARENT PRICING CARDS (DEMO RM 0 VS FULL LICENSE RM 299)
          ====================================================================== -->
     <section class="pricing-section" id="harga" aria-labelledby="pricing-heading">
@@ -1188,9 +1272,10 @@
   </a>
 
   <!-- Modular Vanilla JS -->
-  <script defer src="js/i18n.js?v=20261220"></script>
-  <script defer src="js/products.js?v=20261220"></script>
-  <script defer src="js/navigation.js?v=20261220"></script>
-  <script defer src="js/main.js?v=20261220"></script>
+  <script defer src="js/i18n.js?v=20261221"></script>
+  <script defer src="js/products.js?v=20261221"></script>
+  <script defer src="js/testimonials.js?v=20261221"></script>
+  <script defer src="js/navigation.js?v=20261221"></script>
+  <script defer src="js/main.js?v=20261221"></script>
 </body>
 </html>
