@@ -9,5 +9,5 @@
   const isLocal = host === "localhost" || host === "127.0.0.1";
   window.CJR_UPDATE_API_BASE =
     window.CJR_UPDATE_API_BASE ||
-    (isLocal ? "http://127.0.0.1:8787" : "https://updates-api.cikgujayresources.my");
+    (isLocal ? "http://127.0.0.1:8787" : "https://cjr-update-centre.ahmedbaihaki01-de5.workers.dev");
 })();
