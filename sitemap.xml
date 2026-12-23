@@ -26,6 +26,11 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://cikgujayresources.my/sam/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://cikgujayresources.my/pages/about.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

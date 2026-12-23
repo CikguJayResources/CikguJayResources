@@ -226,6 +226,9 @@
       if (tab === "products") return await renderProducts();
       if (tab === "create") return await renderCreateRelease();
       if (tab === "releases") return await renderReleases();
+      if (tab === "sam" && window.CJRAdminSam) {
+        return await window.CJRAdminSam.render({ mainEl, api, esc, showConfirmModal, uploadFileWithProgress, API_BASE });
+      }
       if (tab === "changelog") return await renderChangelog();
       if (tab === "analytics") return await renderAnalytics();
       if (tab === "storage") return await renderStorage();

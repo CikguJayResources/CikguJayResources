@@ -16,6 +16,7 @@ import {
   buildImmutableStorageKey,
   checkRateLimit
 } from "./security";
+import { registerSamRoutes } from "./sam";
 
 export interface Env {
   DB: D1Database;
@@ -2465,6 +2466,15 @@ app.patch("/api/v1/admin/settings", requireAdmin, async (c) => {
   });
 
   return c.json({ success: true });
+});
+
+// Register SAM (STiM Across Malaysia) Public & Admin Routes
+registerSamRoutes(app, {
+  requireAdmin,
+  requireWriteRole,
+  resolveAdminSession,
+  getEffectiveApiBase,
+  logActivity
 });
 
 export default app;

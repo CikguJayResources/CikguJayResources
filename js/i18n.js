@@ -26,6 +26,7 @@
       "meta.title.terms": "Terma & Syarat — Cikgu Jay Resources",
       "meta.title.stimHelper": "STiM Helper — Pusat Muat Turun & Kemas Kini Rasmi | Cikgu Jay Resources",
       "meta.title.updates": "Pusat Kemas Kini Perisian Rasmi — Cikgu Jay Resources",
+      "meta.title.sam": "STiM Across Malaysia (SAM) — Rangkaian Sekolah Pengguna STiM | Cikgu Jay Resources",
 
       /* Accessibility & Navigation */
       "a11y.skip": "Langkau ke kandungan utama",
@@ -240,6 +241,7 @@
       "footer.categories": "STiM Edisi 2026",
       "footer.software": "Perisian & Kemas Kini",
       "footer.link.updateCentre": "Pusat Kemas Kini Perisian",
+      "footer.link.sam": "SAM — Sekolah Pengguna STiM",
       "footer.link.stimUpdates": "Kemas Kini Rasmi STiM",
       "footer.link.stimHelper": "Muat Turun STiM Helper",
       "footer.link.overview": "Paparan & Harga STiM",
@@ -394,7 +396,24 @@
       "uc.stim.sys2": "Beroperasi 100% luar talian · Minimum 4 GB RAM & 500 MB storan",
       "uc.stim.sys3": "Aktivasi menggunakan Lesen Sekolah STiM yang sah · Semakan SHA-256 rasmi",
       "uc.hub.title": "Pusat Kemas Kini Perisian CikguJayResources",
-      "uc.hub.lead": "Sumber rasmi tunggal untuk keluaran stabil, nota perubahan (changelog) dan pakej pemasangan bagi perisian STiM serta STiM Helper."
+      "uc.hub.lead": "Sumber rasmi tunggal untuk keluaran stabil, nota perubahan (changelog) dan pakej pemasangan bagi perisian STiM serta STiM Helper.",
+
+      /* SAM (STiM Across Malaysia) */
+      "sam.home.subtitle": "Dipercayai warga pendidik di seluruh Malaysia.",
+      "sam.home.loadingCounter": "Sekolah Bersama STiM",
+      "sam.home.cta": "Terokai SAM →",
+      "sam.dir.subtitle": "Rangkaian sekolah pengguna STiM di seluruh Malaysia.",
+      "sam.dir.searchLabel": "Cari Sekolah",
+      "sam.dir.searchPlaceholder": "Nama sekolah, kod atau daerah...",
+      "sam.dir.stateLabel": "Negeri",
+      "sam.dir.districtLabel": "Daerah",
+      "sam.dir.catLabel": "Kategori",
+      "sam.dir.sortLabel": "Susunan",
+      "sam.dir.sortAsc": "Abjad (A → Z)",
+      "sam.dir.sortDesc": "Abjad (Z → A)",
+      "sam.dir.sortState": "Mengikut Negeri",
+      "sam.dir.clearFilters": "Kosongkan Penapis",
+      "sam.dir.ctaTitle": "Ingin menyertai rangkaian sekolah pengguna STiM di seluruh Malaysia?"
     },
 
     en: {
@@ -409,6 +428,7 @@
       "meta.title.terms": "Terms & Conditions — Cikgu Jay Resources",
       "meta.title.stimHelper": "STiM Helper — Official Download & Update Centre | Cikgu Jay Resources",
       "meta.title.updates": "Official Software Update Centre — Cikgu Jay Resources",
+      "meta.title.sam": "STiM Across Malaysia (SAM) — STiM School Network | Cikgu Jay Resources",
 
       /* Accessibility & Navigation */
       "a11y.skip": "Skip to main content",
@@ -623,6 +643,7 @@
       "footer.categories": "STiM 2026 Edition",
       "footer.software": "Software & Updates",
       "footer.link.updateCentre": "Software Update Centre",
+      "footer.link.sam": "SAM — Schools Using STiM",
       "footer.link.stimUpdates": "Official STiM Updates",
       "footer.link.stimHelper": "Download STiM Helper",
       "footer.link.overview": "Showcase & Pricing",
@@ -777,7 +798,24 @@
       "uc.stim.sys2": "Runs 100% offline · Minimum 4 GB RAM & 500 MB storage",
       "uc.stim.sys3": "Activated with a valid STiM School License · Official SHA-256 verification",
       "uc.hub.title": "CikguJayResources Software Update Centre",
-      "uc.hub.lead": "One official home for stable releases, changelogs, and verified installers for both STiM and STiM Helper."
+      "uc.hub.lead": "One official home for stable releases, changelogs, and verified installers for both STiM and STiM Helper.",
+
+      /* SAM (STiM Across Malaysia) */
+      "sam.home.subtitle": "Trusted by educators across Malaysia.",
+      "sam.home.loadingCounter": "Schools With STiM",
+      "sam.home.cta": "Explore SAM →",
+      "sam.dir.subtitle": "The network of schools using STiM across Malaysia.",
+      "sam.dir.searchLabel": "Search School",
+      "sam.dir.searchPlaceholder": "School name, code, or district...",
+      "sam.dir.stateLabel": "State",
+      "sam.dir.districtLabel": "District",
+      "sam.dir.catLabel": "Category",
+      "sam.dir.sortLabel": "Sort By",
+      "sam.dir.sortAsc": "Alphabetical (A → Z)",
+      "sam.dir.sortDesc": "Alphabetical (Z → A)",
+      "sam.dir.sortState": "By State",
+      "sam.dir.clearFilters": "Clear Filters",
+      "sam.dir.ctaTitle": "Ready to join the network of STiM schools across Malaysia?"
     }
   };
 

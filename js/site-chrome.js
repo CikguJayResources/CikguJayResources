@@ -23,7 +23,9 @@
     if (
       p.includes("/pages/") ||
       p.includes("/stim-helper/") ||
-      p.includes("/updates/")
+      p.includes("/updates/") ||
+      p.includes("/sam/") ||
+      p.includes("/sekolah/")
     ) {
       return "../";
     }
@@ -31,8 +33,9 @@
   }
 
   function detectActiveKey() {
-    const explicit = document.body?.getAttribute("data-nav-active");
-    if (explicit) return explicit;
+    if (document.body && document.body.hasAttribute("data-nav-active")) {
+      return document.body.getAttribute("data-nav-active") || "";
+    }
     const p = window.location.pathname.replace(/\\/g, "/").toLowerCase();
     if (p.includes("/stim-helper")) return "stim-helper";
     if (p.includes("/pages/products") || p.includes("/pages/product-details")) return "stim";
@@ -40,7 +43,8 @@
     if (p.includes("/pages/faq")) return "faq";
     if (p.includes("/pages/contact")) return "contact";
     if (p.includes("/updates")) return "updates";
-    if (p.endsWith("/") || p.endsWith("/index.html")) return "home";
+    if (p.includes("/sam") || p.includes("/sekolah")) return "sam";
+    if (p === "/" || p === "/index.html") return "home";
     return "";
   }
 
@@ -167,6 +171,7 @@
             <h3 class="footer-col__title" data-i18n="footer.software">Perisian &amp; Kemas Kini</h3>
             <ul class="footer-links">
               <li><a href="${root}updates/index.html" class="footer-link" data-i18n="footer.link.updateCentre">Pusat Kemas Kini Perisian</a></li>
+              <li><a href="${root}sam/index.html" class="footer-link" data-i18n="footer.link.sam">SAM — Sekolah Pengguna STiM</a></li>
               <li><a href="${root}pages/products.html#kemas-kini-stim" class="footer-link" data-i18n="footer.link.stimUpdates">Kemas Kini Rasmi STiM</a></li>
               <li><a href="${root}stim-helper/index.html" class="footer-link" data-i18n="footer.link.stimHelper">Muat Turun STiM Helper</a></li>
               <li><a href="${DEMO_URL}" target="_blank" rel="noopener noreferrer" class="footer-link" data-i18n="footer.link.demo">Muat Turun Demo (Percuma)</a></li>
