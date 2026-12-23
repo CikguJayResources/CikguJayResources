@@ -21,97 +21,38 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="../css/style.css?v=20261223" />
-  <link rel="stylesheet" href="../css/responsive.css?v=20261223" />
-  <style>
-    .uc-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
-    .uc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    @media (min-width: 1024px) { .uc-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); align-items: start; } }
-    .uc-card { padding: 1.5rem; border-radius: var(--radius-xl); background: var(--bg-surface); border: 1px solid var(--color-border); }
-    .uc-card--featured { background: linear-gradient(165deg, rgba(21, 185, 138, 0.12), rgba(16, 29, 50, 0.95)); border-color: rgba(183, 240, 208, 0.36); }
-    .uc-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-block: 1.25rem; }
-    .uc-meta-item { padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-inset); border: 1px solid var(--color-border-white); }
-    .uc-meta-item span { display: block; font-family: var(--font-mono); font-size: 0.7rem; color: var(--color-text-muted); text-transform: uppercase; }
-    .uc-meta-item strong { display: block; font-size: 0.94rem; color: var(--color-text); margin-top: 0.2rem; word-break: break-all; }
-    .uc-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.24rem 0.68rem; border-radius: var(--radius-pill); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
-    .uc-badge--stable { background: rgba(21, 185, 138, 0.16); color: var(--color-secondary); border: 1px solid rgba(183, 240, 208, 0.32); }
-    .uc-badge--beta { background: rgba(245, 158, 11, 0.14); color: #FCD34D; border: 1px solid rgba(251, 191, 36, 0.35); }
-    .uc-badge--archived { background: rgba(148, 163, 184, 0.14); color: var(--color-text-muted); border: 1px solid rgba(148, 163, 184, 0.24); }
-    .uc-changelog-group { margin-top: 1rem; }
-    .uc-changelog-group h4 { font-size: 0.88rem; color: var(--color-secondary); margin-bottom: 0.4rem; font-family: var(--font-mono); text-transform: uppercase; }
-    .uc-changelog-group ul { list-style: disc; padding-left: 1.25rem; color: var(--color-text-secondary); font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.35rem; }
-    .uc-history-item { padding: 1.15rem; border-radius: var(--radius-lg); background: var(--bg-inset); border: 1px solid var(--color-border-white); margin-bottom: 0.85rem; }
-    .uc-history-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem; }
-    .uc-empty { text-align: center; padding: 2.5rem 1.25rem; border-radius: var(--radius-xl); background: var(--bg-surface); border: 1px dashed var(--color-border-strong); }
-  </style>
+  <link rel="stylesheet" href="../css/style.css?v=20261223b" />
+  <link rel="stylesheet" href="../css/responsive.css?v=20261223b" />
 </head>
-<body>
-  <a href="#main-content" class="skip-link">Langkau ke kandungan utama</a>
+<body data-i18n-title="meta.title.stimHelper" data-nav-active="stim-helper" data-root="../">
+  <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Langkau ke kandungan utama</a>
 
-  <header class="site-header" id="site-header">
-    <div class="container nav-inner">
-      <a href="../index.html" class="brand-logo" aria-label="Cikgu Jay Resources">
-        <img src="../assets/images/logo-official-white.png" alt="Cikgu Jay Resources" class="brand-logo__img" height="40" />
-      </a>
-      <nav aria-label="Primary navigation">
-        <ul class="nav-menu">
-          <li><a href="../index.html" class="nav-link">Utama</a></li>
-          <li><a href="../pages/products.html" class="nav-link">STiM</a></li>
-          <li><a href="./index.html" class="nav-link is-active" aria-current="page">STiM Helper</a></li>
-          <li><a href="../pages/faq.html" class="nav-link">FAQ</a></li>
-          <li><a href="../pages/contact.html" class="nav-link">Hubungi</a></li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <a href="#muat-turun" class="btn btn--mint btn--sm">Muat Turun STiM Helper</a>
-      </div>
-      <div class="nav-mobile-Cluster">
-        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
-          <svg class="nav-toggle__icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-          <svg class="nav-toggle__icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
-    <nav aria-label="Mobile navigation">
-      <ul class="mobile-nav-list">
-        <li><a href="../index.html" class="mobile-nav-link">Utama</a></li>
-        <li><a href="../pages/products.html" class="mobile-nav-link">STiM</a></li>
-        <li><a href="./index.html" class="mobile-nav-link is-active">STiM Helper</a></li>
-        <li><a href="../pages/faq.html" class="mobile-nav-link">FAQ</a></li>
-        <li><a href="../pages/contact.html" class="mobile-nav-link">Hubungi</a></li>
-      </ul>
-    </nav>
-    <div class="mobile-drawer__footer">
-      <a href="#muat-turun" class="btn btn--mint btn--full">Muat Turun STiM Helper</a>
-    </div>
-  </div>
+  <header class="site-header" id="site-header"></header>
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"></div>
 
   <main id="main-content">
     <section class="page-hero">
       <div class="container" style="text-align: center;">
         <nav class="page-hero__breadcrumb" aria-label="Breadcrumb" style="justify-content: center;">
-          <a href="../index.html">Utama</a>
+          <a href="../index.html" data-i18n="nav.home">Utama</a>
           <span aria-hidden="true">/</span>
-          <span>Pusat Kemas Kini Perisian</span>
+          <a href="../updates/index.html" data-i18n="uc.breadcrumb">Pusat Kemas Kini Perisian</a>
           <span aria-hidden="true">/</span>
-          <span>STiM Helper</span>
+          <span data-i18n="nav.stimHelper">STiM Helper</span>
         </nav>
         <div style="display:flex;justify-content:center;margin-bottom:1rem;">
           <img src="../assets/icons/favicon-192.png" alt="Logo STiM Helper" width="64" height="64" style="border-radius:14px;border:1px solid var(--color-border-strong);" />
         </div>
-        <h1 class="page-hero__title">STiM Helper — Pusat Muat Turun Rasmi</h1>
-        <p class="page-hero__lead" style="margin-inline: auto;">
-          Aplikasi pembantu rasmi untuk pengurusan jadual waktu sekolah STiM secara pantas dan teratur.
+        <h1 class="page-hero__title" data-i18n="uc.sh.title">STiM Helper — Pusat Muat Turun Rasmi</h1>
+        <p class="page-hero__lead" style="margin-inline: auto;" data-i18n="uc.sh.lead">
+          Aplikasi diagnostik dan penyelesaian masalah khusus untuk pengguna STiM.
         </p>
         <div class="uc-hero-actions">
-          <a href="#muat-turun" class="btn btn--mint">Muat Turun STiM Helper</a>
-          <a href="#apa-yang-baharu" class="btn btn--glass">Apa Yang Baharu</a>
-          <a href="#sejarah-versi" class="btn btn--glass">Sejarah Versi</a>
-          <a href="#keperluan-sistem" class="btn btn--glass">Keperluan Sistem</a>
-          <a href="../pages/contact.html" class="btn btn--telegram">Bantuan dan Sokongan</a>
+          <a href="#muat-turun" class="btn btn--mint" data-i18n="uc.action.downloadHelper">Muat Turun STiM Helper</a>
+          <a href="#apa-yang-baharu" class="btn btn--glass" data-i18n="uc.action.whatsNew">Apa Yang Baharu</a>
+          <a href="#sejarah-versi" class="btn btn--glass" data-i18n="uc.action.history">Sejarah Versi</a>
+          <a href="#keperluan-sistem" class="btn btn--glass" data-i18n="uc.action.requirements">Keperluan Sistem</a>
+          <a href="../pages/contact.html" class="btn btn--telegram" data-i18n="uc.action.support">Bantuan dan Sokongan</a>
         </div>
       </div>
     </section>
@@ -120,7 +61,7 @@
       <div class="container">
         <div id="stim-helper-download-root">
           <div class="uc-empty">
-            <p style="color: var(--color-text-muted);">Memuatkan maklumat keluaran rasmi STiM Helper...</p>
+            <p style="color: var(--color-text-muted);" data-i18n="uc.sh.loading">Memuatkan maklumat keluaran rasmi STiM Helper...</p>
           </div>
         </div>
       </div>
@@ -129,18 +70,18 @@
     <section class="content-section" id="apa-yang-baharu" style="border-top: 1px solid var(--color-border-white);">
       <div class="container uc-grid">
         <div class="uc-card" id="stim-helper-changelog-root">
-          <div class="section-index"><span class="section-index__dot"></span><span>Apa Yang Baharu</span></div>
-          <h2 class="section-title" style="font-size: 1.5rem;">Nota Keluaran (Changelog)</h2>
-          <p style="color: var(--color-text-muted);">Tiada nota keluaran diterbitkan buat masa ini.</p>
+          <div class="section-index"><span class="section-index__dot"></span><span data-i18n="uc.action.whatsNew">Apa Yang Baharu</span></div>
+          <h2 class="section-title" style="font-size: 1.45rem;" data-i18n="uc.sh.changelogTitle">Nota Keluaran (Changelog)</h2>
+          <p style="color: var(--color-text-muted);" data-i18n="uc.sh.noChangelog">Tiada nota keluaran diterbitkan buat masa ini.</p>
         </div>
 
         <aside class="uc-card" id="keperluan-sistem">
-          <div class="section-index"><span class="section-index__dot"></span><span>Keperluan Sistem</span></div>
-          <h2 class="section-title" style="font-size: 1.5rem;">Spesifikasi &amp; Pemasangan</h2>
+          <div class="section-index"><span class="section-index__dot"></span><span data-i18n="uc.action.requirements">Keperluan Sistem</span></div>
+          <h2 class="section-title" style="font-size: 1.45rem;" data-i18n="uc.sh.sysTitle">Spesifikasi &amp; Pemasangan</h2>
           <ul class="cap-check-list" style="margin-top: 1rem;">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Windows 10 / 11 (64-bit) atau macOS 12+</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Minimum 4 GB RAM &amp; 300 MB ruang storan</span></li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Semakan integriti SHA-256 disediakan bagi setiap pakej</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="uc.sh.sys1">Windows 10 / 11 (64-bit) atau macOS 12+</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="uc.sh.sys2">Minimum 4 GB RAM &amp; 300 MB ruang storan</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="uc.sh.sys3">Semakan integriti SHA-256 disediakan bagi setiap pakej</span></li>
           </ul>
         </aside>
       </div>
@@ -149,33 +90,30 @@
     <section class="content-section" id="sejarah-versi" style="border-top: 1px solid var(--color-border-white);">
       <div class="container">
         <div class="section-header">
-          <div class="section-index"><span class="section-index__dot"></span><span>Sejarah Versi</span></div>
-          <h2 class="section-title">Semua Keluaran Diterbitkan</h2>
+          <div class="section-index"><span class="section-index__dot"></span><span data-i18n="uc.action.history">Sejarah Versi</span></div>
+          <h2 class="section-title" data-i18n="uc.sh.historyTitle">Semua Keluaran Diterbitkan</h2>
         </div>
         <div id="stim-helper-history-root">
           <div class="uc-empty">
-            <p style="color: var(--color-text-muted);">Belum ada sejarah versi diterbitkan.</p>
+            <p style="color: var(--color-text-muted);" data-i18n="uc.sh.noHistory">Belum ada sejarah versi diterbitkan.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-bottom" style="border-top: none; padding-top: 0;">
-        <p>&copy; 2026 Cikgu Jay Resources. Pusat Kemas Kini Perisian Rasmi.</p>
-        <div class="footer-legal">
-          <a href="../index.html" class="footer-link">Utama</a>
-          <a href="../pages/contact.html" class="footer-link">Hubungi &amp; Sokongan</a>
-          <a href="https://t.me/+88J_rELDVDQ2MTQ1" target="_blank" rel="noopener noreferrer" class="footer-link">Telegram STiM</a>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <footer class="site-footer"></footer>
 
-  <script defer src="../js/update-centre-config.js?v=20261223"></script>
-  <script defer src="../js/navigation.js?v=20261223"></script>
-  <script defer src="../js/stim-helper-page.js?v=20261223"></script>
+  <a href="https://t.me/+88J_rELDVDQ2MTQ1" target="_blank" rel="noopener noreferrer" class="floating-telegram" aria-label="Sertai Saluran Telegram Rasmi STiM">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/></svg>
+    <span data-i18n="telegram.floating">Telegram STiM</span>
+  </a>
+
+  <script defer src="../js/site-chrome.js?v=20261223b"></script>
+  <script defer src="../js/i18n.js?v=20261223b"></script>
+  <script defer src="../js/navigation.js?v=20261223b"></script>
+  <script defer src="../js/update-centre-config.js?v=20261223b"></script>
+  <script defer src="../js/product-updates-widget.js?v=20261223b"></script>
+  <script defer src="../js/stim-helper-page.js?v=20261223b"></script>
 </body>
 </html>

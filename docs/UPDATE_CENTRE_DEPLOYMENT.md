@@ -1,105 +1,81 @@
-# CikguJayResources Software Update Centre — Deployment & Operations Guide (Phase 1)
+# CikguJayResources Software Update Centre — Multi-Product Deployment & Operations Guide
 
 ## 1. Architecture Overview
 - **Frontend (Static):** GitHub Pages (`cikgujayresources.my`)
-  - Public download & changelog page: `/stim-helper/`
-  - Admin dashboard: `/admin/updates/`
-  - API base resolver: `/js/update-centre-config.js` (auto-routes to `http://127.0.0.1:8787` locally and `https://updates-api.cikgujayresources.my` in production).
+  - Shared Global Header, Navigation (`Utama · STiM · STiM Helper · Tentang · FAQ · Hubungi`), BM/EN Switcher, `Lesen Sekolah` CTA & 4-Column Footer: `/js/site-chrome.js`
+  - Centralised Public Update Centre Hub: `/updates/`
+  - STiM Product & Official Updates Section: `/pages/products.html#kemas-kini-stim`
+  - STiM Helper Public Download Page: `/stim-helper/`
+  - Multi-Product Admin Dashboard: `/admin/updates/`
+  - API Base Resolver: `/js/update-centre-config.js` (auto-routes to `http://127.0.0.1:8787` locally and `https://cjr-update-centre.ahmedbaihaki01-de5.workers.dev` in production).
 - **Backend API:** Cloudflare Workers + Hono (`worker/src/index.ts`).
-- **Database:** Cloudflare D1 (`cjr-update-centre`, schema in `worker/migrations/0001_initial_schema.sql`).
-- **Object Storage:** Cloudflare R2 (`cjr-software-releases`) with immutable versioned keys:
-  `/{product_id}/releases/{version}/{os}/{arch}/{channel}/{filename}`
+- **Database:** Cloudflare D1 (`cjr-update-centre`):
+  - `worker/migrations/0001_initial_schema.sql` (Core 10 tables + `stim-helper` seed)
+  - `worker/migrations/0002_multi_product_upgrade.sql` (STiM registration, platform-specific multi-artefact columns, bilingual changelogs, per-product download access policies & `download_access_tokens`).
+- **Object Storage:** Cloudflare R2 (`cjr-software-releases`) with immutable product-isolated paths:
+  - `{product_id}/releases/{version}/{os}/{arch}/{channel}/{filename}`
+  - Example: `stim/releases/2.0.1/windows/x64/stable/STiM-Setup-2.0.1.exe`
+  - Example: `stim/releases/2.0.1/macos/arm64/stable/STiM-2.0.1-arm64.dmg`
+  - Example: `stim-helper/releases/1.3.0/windows/x64/stable/STiM-Helper-1.3.0.exe`
 
 ---
 
-## 2. Initial Cloudflare Setup & Database Migration
+## 2. Applying Database Migrations & Deploying Worker
 
-1. **Authenticate Wrangler:**
-   ```bash
-   cd worker
-   npx wrangler login
-   ```
-2. **Create D1 Database & R2 Bucket:**
-   ```bash
-   npx wrangler d1 create cjr-update-centre
-   npx wrangler r2 bucket create cjr-software-releases
-   ```
-   Copy the returned `database_id` into `worker/wrangler.toml` under `[[d1_databases]]`.
-3. **Apply D1 Migrations (Production):**
-   ```bash
-   npx wrangler d1 migrations apply cjr-update-centre --remote
-   ```
-4. **Configure Secrets (Server-Side Only):**
-   ```bash
-   npx wrangler secret put SESSION_SECRET
-   npx wrangler secret put ADMIN_BOOTSTRAP_SECRET
-   ```
-   - `SESSION_SECRET`: Random 32+ byte hex string for HMAC-SHA256 session signing.
-   - `ADMIN_BOOTSTRAP_SECRET`: One-time secret used to register the first administrator account.
-5. **Deploy Worker:**
-   ```bash
-   npx wrangler deploy
-   ```
-   Bind custom domain `updates-api.cikgujayresources.my` to the Worker in Cloudflare Dashboard -> Workers & Pages -> Triggers -> Custom Domains.
+```bash
+cd worker
+# 1. Apply migrations safely to remote production D1 (non-destructive)
+npx wrangler d1 migrations apply cjr-update-centre --remote
+
+# 2. Deploy updated Worker
+npx wrangler deploy
+```
+
+*(Secrets `SESSION_SECRET` and `ADMIN_BOOTSTRAP_SECRET` remain preserved in Cloudflare Worker secrets; never commit `worker/.dev.vars`.)*
 
 ---
 
-## 3. First Administrator Account Setup
+## 3. Registered Products & Download Access Policies
 
-1. Send a one-time `POST` request to `https://updates-api.cikgujayresources.my/api/v1/admin/auth/bootstrap`:
-   ```json
-   {
-     "bootstrap_secret": "<YOUR_ADMIN_BOOTSTRAP_SECRET>",
-     "username": "admin",
-     "email": "admin@cikgujayresources.my",
-     "password": "<STRONG_PASSWORD_MIN_10_CHARS>"
-   }
-   ```
-2. Once the first admin is created, `/api/v1/admin/auth/bootstrap` is automatically disabled (`403 ALREADY_INITIALIZED`).
-3. Log in at `https://cikgujayresources.my/admin/updates/`.
+| Product ID | Name | Default Policy | Public Page |
+|---|---|---|---|
+| `stim` | STiM — School Timetable Manager | `licensed` (verified license download token or admin session required; configurable in Admin -> Software Products) | `/pages/products.html#kemas-kini-stim` |
+| `stim-helper` | STiM Helper | `public` | `/stim-helper/` |
+
+Administrators can register future CikguJayResources products directly in `/admin/updates/` -> **Software Products** without editing website source code.
 
 ---
 
-## 4. Administrator Release Workflow (`Build -> Upload -> Publish`)
+## 4. Multi-Product Update API Contract (Phase 2 Integration)
 
-No website source code changes are needed for future software releases:
-1. Build the new STiM Helper release package locally.
-2. Log in to `https://cikgujayresources.my/admin/updates/`.
-3. Open **Create Release**, select **STiM Helper**, enter the SemVer version (e.g. `1.2.0`), channel (`stable` / `beta` / `internal`), OS (`windows`), architecture (`x64`), and changelog items (BM/EN).
-4. Save Draft, then upload the installer/package (`.exe`, `.msi`, `.zip`, `.msix`, `.appx`, `.dmg`, `.pkg`, `.AppImage`, `.deb`, `.tar.gz`, `.json`, `.yml`, `.yaml`, `.sig`, `.asc`). The Worker computes and stores the **SHA-256** checksum and file size automatically.
-5. Preview the release and click **Publish Release** (requires confirmation).
+Base URL: `https://cjr-update-centre.ahmedbaihaki01-de5.workers.dev`
 
----
+### Product Directory
+- `GET /api/v1/products` — Active products with current stable version, release date, and actually available published platforms.
+- `GET /api/v1/products/{productId}` — Detailed product metadata.
 
-## 5. Server-Side Rollback & Withdrawal
+### STiM Endpoints
+- `GET /api/v1/updates/stim/latest?platform={windows|macos}&arch={x64|arm64|universal}&channel={stable|beta}`
+- `GET /api/v1/updates/stim/releases`
+- `GET /api/v1/updates/stim/releases/{version}`
+- `GET /api/v1/updates/stim/check?version={ver}&platform={os}&arch={arch}&channel={channel}`
+- `POST /api/v1/updates/stim/verify-access` — Body `{ "token": "CJR-STIM-..." }`
+- `GET /api/v1/downloads/stim/{releaseId}?artefact_id={id}&token={token}` (or `X-License-Token` header)
 
-If a published release has critical issues:
-1. Open **Release Management** in `/admin/updates/`.
-2. Click **Rollback** on the problematic release.
-3. Review the affected product, current recommended version, previous known-good version, and enter a rollback reason.
-4. Confirm. The Worker atomically withdraws the problematic release, restores the previous known-good release as the recommended version, and records the action in **Activity Logs**.
-   *(Note: Website-side rollback controls which version is distributed/recommended; in-app downgrade/recovery is scoped to Phase 2.)*
-
----
-
-## 6. Update API Contract (Phase 2 Integration)
-
-Base URL: `https://updates-api.cikgujayresources.my`
-
-- `GET /api/v1/updates/{product}/check?version={ver}&platform={os}&arch={arch}&channel={channel}`
-  Returns `{ product, current_version, latest_version, update_available, release_channel, platform, architecture, release_title, download_url, file_size, sha256, signature, release_date, mandatory, changelog }`.
-- `GET /api/v1/updates/{product}/latest?platform={os}&arch={arch}&channel={channel}`
-- `GET /api/v1/updates/{product}/releases`
-- `GET /api/v1/updates/{product}/releases/{version}`
-- `GET /api/v1/downloads/{product}/{releaseId}` — Streams the package from R2 and logs an anonymous `download_events` record.
+### STiM Helper Endpoints (Backward Compatible)
+- `GET /api/v1/updates/stim-helper/latest?platform={windows|macos}&arch={x64|arm64|universal}&channel={stable|beta}`
+- `GET /api/v1/updates/stim-helper/releases`
+- `GET /api/v1/updates/stim-helper/releases/{version}`
+- `GET /api/v1/updates/stim-helper/check?version={ver}&platform={os}&arch={arch}&channel={channel}`
+- `GET /api/v1/downloads/stim-helper/{releaseId}` (supports optional `?artefact_id=...`)
 
 ---
 
-## 7. Backup, Recovery & Cloudflare Free-Tier Limits
-
-- **Database Backups:** Export D1 periodically via `npx wrangler d1 export cjr-update-centre --remote --output=backup.sql`.
-- **Object Storage:** R2 objects are stored under immutable versioned keys; never delete artefacts referenced by published releases (enforced by API).
-- **Cloudflare Free Tier (Estimated Cost: \$0/month for typical school/SME traffic):**
-  - Workers: 100,000 requests/day.
-  - D1: 5 GB storage, 5M row reads/day, 100k row writes/day.
-  - R2: 10 GB storage/month, 1M Class A ops, 10M Class B ops, **\$0 egress fees**.
+## 5. Administrator Workflow (`Build -> Upload -> Publish`)
+1. Log in at `https://cikgujayresources.my/admin/updates/`.
+2. Open **Create Release** and choose **STiM — School Timetable Manager** or **STiM Helper**.
+3. The form dynamically loads supported OS, CPU architectures, channels, allowed package extensions, and access policy.
+4. Enter SemVer version, bilingual BM/EN changelog notes, and attach one or more platform-specific installers (e.g. Windows `x64` `.exe` + macOS `x64`/`arm64` `.dmg`).
+5. Preview, Save Draft, or Upload & Publish (with confirmation).
+6. For licensed products (`stim`), generate school download tokens under **Software Products -> Token Akses** (or switch the product policy to `public` if installers are made publicly downloadable while desktop activation stays license-protected).
+7. If a release has critical issues, use **Release Management -> Rollback** — strictly isolated to that product, OS, architecture, and channel.
