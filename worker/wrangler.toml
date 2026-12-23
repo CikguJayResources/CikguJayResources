@@ -1,0 +1,25 @@
+name = "cjr-update-centre"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGIN = "https://cikgujayresources.my"
+PUBLIC_API_BASE = "https://updates-api.cikgujayresources.my"
+MAX_UPLOAD_BYTES = "524288000"
+
+# Configure these IDs after running `wrangler d1 create cjr-update-centre`
+# and `wrangler r2 bucket create cjr-software-releases`
+[[d1_databases]]
+binding = "DB"
+database_name = "cjr-update-centre"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "cjr-software-releases"
+
+# Secrets (set via `wrangler secret put <NAME>`, NEVER commit values):
+# - SESSION_SECRET
+# - ADMIN_BOOTSTRAP_SECRET

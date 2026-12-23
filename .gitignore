@@ -7,3 +7,8 @@ Display Unit/
 skills-lock.json
 Thumbs.db
 .DS_Store
+
+# Software Update Centre local dev & secrets
+worker/.dev.vars
+worker/.wrangler/
+worker/node_modules/
