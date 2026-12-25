@@ -38,7 +38,7 @@
   />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css?v=20261225a" />
+  <link rel="stylesheet" href="css/style.css?v=20261225b" />
   <link rel="stylesheet" href="css/responsive.css?v=20261223c" />
 
   <!-- Structured Data -->
@@ -257,6 +257,32 @@
         <div class="sam-home-cta reveal">
           <a href="sam/index.html" class="btn btn--mint" id="sam-explore-cta">
             <span data-i18n="sam.home.cta">Terokai SAM →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         C3. INTERACTIVE STiM ACROSS MALAYSIA MAP PREVIEW
+         ====================================================================== -->
+    <section class="sam-map-section" id="sam-map-section" aria-labelledby="sam-map-heading">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <div class="section-index">
+            <span class="section-index__dot" aria-hidden="true"></span>
+            <span data-i18n="sam.map.badge">Peta Interaktif Malaysia</span>
+          </div>
+          <h2 class="section-title" id="sam-map-heading">STiM Across Malaysia</h2>
+          <p class="section-lead" data-i18n="sam.map.subtitle">
+            Dari satu sekolah ke seluruh Malaysia. Lihat perkembangan komuniti pengguna STiM.
+          </p>
+        </div>
+
+        <div class="reveal" id="sam-homepage-map"></div>
+
+        <div class="sam-home-cta reveal" style="margin-top: var(--space-6);">
+          <a href="sam/index.html?view=map" class="btn btn--mint" id="sam-explore-map-cta">
+            <span data-i18n="sam.map.cta">Terokai Peta SAM →</span>
           </a>
         </div>
       </div>
@@ -1190,13 +1216,14 @@
 
   <!-- Modular Vanilla JS -->
   <script defer src="js/site-chrome.js?v=20261223c"></script>
-  <script defer src="js/i18n.js?v=20261223c"></script>
+  <script defer src="js/i18n.js?v=20261225b"></script>
   <script defer src="js/products.js?v=20261223c"></script>
   <script defer src="js/testimonials.js?v=20261223c"></script>
   <script defer src="js/navigation.js?v=20261223c"></script>
   <script defer src="js/main.js?v=20261223c"></script>
   <script defer src="js/update-centre-config.js?v=20261223c"></script>
   <script defer src="js/sam-billboard.js?v=20261223c"></script>
+  <script defer src="js/sam-map.js?v=20261225b"></script>
   <script defer src="js/hero-logo-scroll.js?v=20261225a"></script>
 </body>
 </html>

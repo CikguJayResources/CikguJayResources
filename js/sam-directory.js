@@ -77,12 +77,83 @@
     const statStatesEl = document.getElementById("sam-stat-states");
     const statDistrictsEl = document.getElementById("sam-stat-districts");
     const resultCountEl = document.getElementById("sam-result-count");
+    const mapViewEl = document.getElementById("sam-map-view");
+    const mapMountEl = document.getElementById("sam-full-map");
+    const tabListBtn = document.getElementById("sam-tab-list");
+    const tabMapBtn = document.getElementById("sam-tab-map");
 
     let allSchools = [];
     let facets = { states: [], districts: [], districts_by_state: {}, categories: [] };
     let totalPublished = 0;
     let statesCount = 0;
     let districtsCount = 0;
+    let currentView = "list";
+    let mapController = null;
+
+    // Respect initial URL query params (?view=map and/or ?q=...)
+    const initParams = new URLSearchParams(window.location.search);
+    if (initParams.get("q") && searchInput) {
+      searchInput.value = initParams.get("q");
+    }
+    if (initParams.get("view") === "map") {
+      currentView = "map";
+    }
+
+    function syncMapFilters() {
+      if (!mapController) return;
+      mapController.setExternalFilter({
+        q: (searchInput?.value || "").trim().toLowerCase(),
+        state: stateSelect?.value || "",
+        district: districtSelect?.value || "",
+        category: categorySelect?.value || ""
+      });
+    }
+
+    async function switchView(nextView, pushUrl = true) {
+      currentView = nextView === "map" ? "map" : "list";
+      const isMap = currentView === "map";
+
+      if (gridEl) gridEl.style.display = isMap ? "none" : "";
+      if (mapViewEl) mapViewEl.style.display = isMap ? "block" : "none";
+
+      if (tabListBtn) {
+        tabListBtn.classList.toggle("is-active", !isMap);
+        tabListBtn.setAttribute("aria-selected", String(!isMap));
+      }
+      if (tabMapBtn) {
+        tabMapBtn.classList.toggle("is-active", isMap);
+        tabMapBtn.setAttribute("aria-selected", String(isMap));
+      }
+
+      if (pushUrl && window.history && window.history.replaceState) {
+        const u = new URL(window.location.href);
+        if (isMap) u.searchParams.set("view", "map");
+        else u.searchParams.delete("view");
+        window.history.replaceState({}, "", u.toString());
+      }
+
+      if (isMap && mapMountEl && window.CJRSamMap) {
+        if (!mapController) {
+          mapController = await window.CJRSamMap.mount(mapMountEl, {
+            mode: "full",
+            showControls: false,
+            directoryUrl: "index.html",
+            initialSchools: allSchools,
+            totalPublished,
+            onSelectDirectory: (school) => {
+              if (searchInput) searchInput.value = school.full_name;
+              switchView("list", true);
+              render();
+            }
+          });
+        }
+        syncMapFilters();
+        mapController?.invalidateSize();
+      }
+    }
+
+    tabListBtn?.addEventListener("click", () => switchView("list", true));
+    tabMapBtn?.addEventListener("click", () => switchView("map", true));
 
     function populateFilterSelects() {
       const L = COPY[getLang()] || COPY.ms;
@@ -139,6 +210,7 @@
       if (statStatesEl) statStatesEl.textContent = L.statesStat(statesCount);
       if (statDistrictsEl) statDistrictsEl.textContent = L.districtsStat(districtsCount);
       if (resultCountEl) resultCountEl.textContent = L.showing(list.length, totalPublished);
+      syncMapFilters();
 
       if (!list.length) {
         gridEl.innerHTML = `
@@ -228,6 +300,10 @@
         districtsCount = Number(data.districts_count ?? facets.districts.length);
         populateFilterSelects();
         render();
+        if (mapController) {
+          mapController.setSchools(allSchools, totalPublished);
+        }
+        await switchView(currentView, false);
       } catch (_) {
         const errL = COPY[getLang()] || COPY.ms;
         gridEl.innerHTML = `<div class="uc-empty" style="grid-column:1 / -1;"><p style="color:var(--color-text-muted);">${esc(errL.error)}</p></div>`;

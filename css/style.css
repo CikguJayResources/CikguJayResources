@@ -4184,3 +4184,463 @@ textarea.form-control {
 .sam-dir-ext-link:hover {
   text-decoration: underline;
 }
+
+/* ==========================================================================
+   SAM INTERACTIVE MALAYSIA MAP & VIEW TOGGLE
+   ========================================================================== */
+
+.sam-map-section {
+  padding-block: clamp(2.4rem, 4.5vw, 3.8rem);
+  border-bottom: 1px solid var(--color-border-white);
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(21, 185, 138, 0.07), transparent 72%);
+}
+
+.sam-view-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-6);
+}
+
+.sam-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.sam-view-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.sam-view-toggle__btn:hover {
+  color: var(--color-text);
+}
+
+.sam-view-toggle__btn.is-active {
+  background: var(--color-secondary);
+  color: var(--color-secondary-ink);
+  box-shadow: 0 0 22px rgba(183, 240, 208, 0.28);
+}
+
+.sam-map-shell {
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.sam-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  background: rgba(9, 19, 36, 0.86);
+  border-bottom: 1px solid var(--color-border-white);
+}
+
+.sam-map-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 360px;
+  gap: 0.55rem;
+}
+
+.sam-map-toolbar__filters .form-control {
+  flex: 1 1 150px;
+  min-width: 140px;
+  padding: 0.52rem 0.78rem;
+  font-size: 0.86rem;
+}
+
+.sam-map-toolbar__meta,
+.sam-map-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.sam-map-topbar {
+  padding: 0.8rem 1.1rem;
+  background: rgba(9, 19, 36, 0.86);
+  border-bottom: 1px solid var(--color-border-white);
+}
+
+.sam-map-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.82rem;
+  border-radius: var(--radius-pill);
+  background: rgba(21, 185, 138, 0.14);
+  border: 1px solid rgba(183, 240, 208, 0.3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.sam-map-canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: #07101f;
+}
+
+.sam-map-shell--preview .sam-map-canvas {
+  width: 100%;
+  height: clamp(360px, 52vh, 490px);
+}
+
+.sam-map-shell--full .sam-map-canvas {
+  width: 100%;
+  height: clamp(460px, 66vh, 660px);
+}
+
+.sam-map-canvas .leaflet-tile-pane,
+.sam-admin-map-picker .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(192deg) brightness(0.84) contrast(1.06) saturate(0.72);
+}
+
+.sam-map-canvas .leaflet-control-zoom a {
+  background: rgba(16, 29, 50, 0.92);
+  color: var(--color-secondary);
+  border-color: var(--color-border);
+}
+
+.sam-map-canvas .leaflet-control-zoom a:hover {
+  background: var(--color-primary-elevated);
+  color: #ffffff;
+}
+
+.sam-map-canvas .leaflet-control-attribution {
+  background: rgba(8, 16, 30, 0.78);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+}
+
+.sam-map-canvas .leaflet-control-attribution a {
+  color: var(--color-secondary);
+}
+
+.sam-map-overlay-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 450;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: rgba(8, 16, 30, 0.42);
+  pointer-events: none;
+}
+
+.sam-map-empty-card {
+  max-width: 420px;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-lg);
+  background: rgba(16, 29, 50, 0.94);
+  border: 1px solid var(--color-border-strong);
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  pointer-events: auto;
+}
+
+.sam-map-empty-card h4 {
+  font-size: 1rem;
+  color: var(--color-text);
+  margin-bottom: 0.35rem;
+}
+
+.sam-map-empty-card p {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+/* Custom School Logo Markers */
+.sam-map-pin-wrap {
+  background: transparent;
+  border: none;
+}
+
+.sam-map-pin {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(21, 185, 138, 0.25), 0 6px 16px rgba(2, 6, 16, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+
+.sam-map-pin:hover {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 5px rgba(183, 240, 208, 0.34), 0 10px 22px rgba(2, 6, 16, 0.9);
+}
+
+.sam-map-pin--logo {
+  background: rgba(248, 250, 252, 0.96);
+  padding: 3px;
+}
+
+.sam-map-pin--logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.sam-map-pin--shield {
+  background: #101d32;
+  color: var(--color-secondary);
+}
+
+/* Custom Cluster Bubbles */
+.sam-cluster-wrap {
+  background: transparent;
+  border: none;
+}
+
+.sam-cluster-bubble {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #34d399, #15b98a);
+  color: #062119;
+  border: 2px solid #b7f0d0;
+  box-shadow: 0 0 0 6px rgba(21, 185, 138, 0.24), 0 8px 20px rgba(2, 6, 16, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.sam-cluster-bubble--md {
+  width: 46px;
+  height: 46px;
+  font-size: 0.94rem;
+}
+
+.sam-cluster-bubble--lg {
+  width: 52px;
+  height: 52px;
+  font-size: 1rem;
+}
+
+/* Dark-Glass Leaflet Popup */
+.sam-leaflet-popup .leaflet-popup-content-wrapper {
+  background: rgba(16, 29, 50, 0.97);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 40px -12px rgba(2, 6, 16, 0.92);
+  padding: 0;
+}
+
+.sam-leaflet-popup .leaflet-popup-content {
+  margin: 0;
+}
+
+.sam-leaflet-popup .leaflet-popup-tip {
+  background: rgba(16, 29, 50, 0.97);
+  border: 1px solid var(--color-border-strong);
+}
+
+.sam-leaflet-popup .leaflet-popup-close-button {
+  color: var(--color-text-muted);
+  top: 8px;
+  right: 8px;
+}
+
+.sam-leaflet-popup .leaflet-popup-close-button:hover {
+  color: var(--color-secondary);
+}
+
+.sam-map-popup {
+  padding: 0.9rem 1rem;
+  font-family: var(--font-sans);
+}
+
+.sam-map-popup__head {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin-bottom: 0.65rem;
+}
+
+.sam-map-popup__logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--bg-inset);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.sam-map-popup__logo.is-light {
+  background: rgba(248, 250, 252, 0.96);
+}
+
+.sam-map-popup__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sam-map-popup__cat {
+  display: inline-block;
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: rgba(21, 185, 138, 0.16);
+  border: 1px solid rgba(183, 240, 208, 0.3);
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  margin-bottom: 0.22rem;
+}
+
+.sam-map-popup__title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.sam-map-popup__loc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-border-white);
+}
+
+.sam-map-popup__loc strong {
+  color: var(--color-secondary);
+}
+
+.sam-map-popup__sep {
+  opacity: 0.5;
+}
+
+.sam-map-popup__link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-secondary) !important;
+}
+
+.sam-map-popup__link:hover {
+  text-decoration: underline;
+}
+
+.sam-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.72rem 1.1rem;
+  background: rgba(9, 19, 36, 0.9);
+  border-top: 1px solid var(--color-border-white);
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.sam-map-legend__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sam-map-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sam-map-legend__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sam-map-legend__dot--school {
+  background: #f8fafc;
+  border: 2px solid var(--color-secondary);
+  box-shadow: 0 0 8px rgba(21, 185, 138, 0.55);
+}
+
+.sam-map-legend__dot--cluster {
+  background: var(--color-emerald);
+  border: 2px solid var(--color-secondary);
+}
+
+.sam-map-legend__coverage {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--color-text-muted);
+}
+
+/* Admin Location Picker Map */
+.sam-admin-map-picker {
+  width: 100%;
+  height: 240px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  overflow: hidden;
+  background: #07101f;
+  margin-top: 0.5rem;
+}
+
+.sam-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.52rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.sam-loc-pill--verified { background: rgba(21, 185, 138, 0.18); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.35); }
+.sam-loc-pill--pending { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.35); }
+.sam-loc-pill--ambiguous { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.35); }
+.sam-loc-pill--failed { background: rgba(248, 113, 113, 0.16); color: #fca5a5; border: 1px solid rgba(252, 165, 165, 0.35); }
+.sam-loc-pill--missing { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.28); }

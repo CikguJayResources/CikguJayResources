@@ -413,7 +413,12 @@
       "sam.dir.sortDesc": "Abjad (Z → A)",
       "sam.dir.sortState": "Mengikut Negeri",
       "sam.dir.clearFilters": "Kosongkan Penapis",
-      "sam.dir.ctaTitle": "Ingin menyertai rangkaian sekolah pengguna STiM di seluruh Malaysia?"
+      "sam.dir.ctaTitle": "Ingin menyertai rangkaian sekolah pengguna STiM di seluruh Malaysia?",
+      "sam.dir.viewList": "Senarai Sekolah",
+      "sam.dir.viewMap": "Peta Malaysia",
+      "sam.map.badge": "Peta Interaktif Malaysia",
+      "sam.map.subtitle": "Dari satu sekolah ke seluruh Malaysia. Lihat perkembangan komuniti pengguna STiM.",
+      "sam.map.cta": "Terokai Peta SAM →"
     },
 
     en: {
@@ -815,7 +820,12 @@
       "sam.dir.sortDesc": "Alphabetical (Z → A)",
       "sam.dir.sortState": "By State",
       "sam.dir.clearFilters": "Clear Filters",
-      "sam.dir.ctaTitle": "Ready to join the network of STiM schools across Malaysia?"
+      "sam.dir.ctaTitle": "Ready to join the network of STiM schools across Malaysia?",
+      "sam.dir.viewList": "School Directory",
+      "sam.dir.viewMap": "Malaysia Map",
+      "sam.map.badge": "Interactive Malaysia Map",
+      "sam.map.subtitle": "From one school to all across Malaysia. Explore the growing community of STiM schools.",
+      "sam.map.cta": "Explore SAM Map →"
     }
   };
 
