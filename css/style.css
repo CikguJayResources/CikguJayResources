@@ -139,6 +139,54 @@ body.nav-open {
   overflow: hidden;
 }
 
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   DECORATIVE SCROLL-LINKED STiM BACKGROUND WATERMARK
+   ========================================================================== */
+
+.stim-scroll-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.stim-scroll-watermark__stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(540px, 78vw);
+  height: min(540px, 78vw);
+  opacity: 0;
+  transform: translate3d(-50%, 140px, 0) translate3d(0, -50%, 0) scale(0.16);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 48px rgba(21, 185, 138, 0.24));
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.96) 44%, rgba(0, 0, 0, 0.35) 76%, transparent 100%);
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.96) 44%, rgba(0, 0, 0, 0.35) 76%, transparent 100%);
+}
+
+.stim-scroll-watermark__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stim-scroll-watermark {
+    display: none;
+  }
+}
+
 img,
 svg {
   display: block;
@@ -719,37 +767,56 @@ h1, h2, h3, h4 {
   align-items: center;
 }
 
-/* Luminous Centerpiece Crest Emblem */
+/* Luminous Centerpiece Official STiM Brand Crest */
 .hero-crest {
   position: relative;
-  width: 78px;
-  height: 78px;
-  border-radius: 20px;
-  background: linear-gradient(155deg, rgba(23, 40, 68, 0.94), rgba(8, 16, 30, 0.96));
-  border: 1px solid rgba(183, 240, 208, 0.34);
-  box-shadow:
-    0 0 38px rgba(21, 185, 138, 0.30),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  margin-bottom: var(--space-6);
+  gap: 0.45rem;
+  margin-bottom: var(--space-5);
+  will-change: transform, opacity;
 }
 
-.hero-crest svg {
-  width: 30px;
-  height: 30px;
-  color: var(--color-secondary);
-  filter: drop-shadow(0 0 8px rgba(183, 240, 208, 0.45));
+.hero-crest__frame {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  padding: 10px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(23, 40, 68, 0.94), rgba(8, 16, 30, 0.96));
+  border: 1px solid rgba(183, 240, 208, 0.36);
+  box-shadow:
+    0 0 42px rgba(21, 185, 138, 0.32),
+    0 12px 28px -10px rgba(2, 6, 16, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-crest__logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  filter: drop-shadow(0 4px 12px rgba(2, 6, 16, 0.45));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .hero-crest__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 29, 50, 0.82);
+  border: 1px solid rgba(183, 240, 208, 0.28);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--color-secondary);
 }
 
@@ -3750,23 +3817,28 @@ textarea.form-control {
    ========================================================================== */
 
 .sam-section {
-  padding-block: var(--space-16);
-  border-top: 1px solid var(--color-border-white);
+  padding-block: clamp(2.15rem, 3.8vw, 3.1rem) clamp(2.4rem, 4.2vw, 3.4rem);
+  border-bottom: 1px solid var(--color-border-white);
   background: radial-gradient(ellipse 68% 45% at 50% 0%, rgba(21, 185, 138, 0.08), transparent 72%);
   overflow-x: clip;
 }
 
+.sam-section .section-header {
+  margin-bottom: var(--space-4);
+}
+
 .sam-home-title {
   letter-spacing: 0.04em;
-  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  margin-bottom: var(--space-2);
 }
 
 .sam-counter-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.42rem 0.95rem;
-  margin-bottom: var(--space-4);
+  padding: 0.38rem 0.9rem;
+  margin-bottom: var(--space-3);
   border-radius: var(--radius-pill);
   background: rgba(21, 185, 138, 0.12);
   border: 1px solid rgba(183, 240, 208, 0.3);
@@ -3779,7 +3851,7 @@ textarea.form-control {
 
 .sam-billboard-wrap {
   position: relative;
-  margin-block: var(--space-6) var(--space-8);
+  margin-block: var(--space-3) var(--space-6);
 }
 
 .sam-billboard-viewport {

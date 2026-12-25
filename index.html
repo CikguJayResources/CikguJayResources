@@ -38,7 +38,7 @@
   />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/style.css?v=20261223c" />
+  <link rel="stylesheet" href="css/style.css?v=20261225a" />
   <link rel="stylesheet" href="css/responsive.css?v=20261223c" />
 
   <!-- Structured Data -->
@@ -97,6 +97,20 @@
   <header class="site-header" id="site-header"></header>
   <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true"></div>
 
+  <!-- Decorative Scroll-Linked STiM Background Watermark (behind all content) -->
+  <div class="stim-scroll-watermark" id="stim-scroll-watermark" aria-hidden="true">
+    <div class="stim-scroll-watermark__stage" id="stim-scroll-watermark-stage">
+      <img
+        src="assets/images/stim-logo.png"
+        alt=""
+        class="stim-scroll-watermark__img"
+        width="512"
+        height="512"
+        decoding="async"
+      />
+    </div>
+  </div>
+
   <main id="main-content">
     <!-- ======================================================================
          B. CENTERED ATMOSPHERIC HERO SECTION (LUCIF AI ARTSTYLE)
@@ -104,17 +118,19 @@
     <section class="hero-editorial" aria-labelledby="hero-heading">
       <div class="container">
         <div class="hero-editorial__inner">
-          <!-- Luminous STiM 2026 Crest Emblem -->
-          <div class="hero-crest" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="17" rx="3"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-              <rect x="7" y="13" width="3" height="2.5" rx="0.6" fill="currentColor" stroke="none"></rect>
-              <rect x="14" y="13" width="3" height="2.5" rx="0.6" fill="currentColor" stroke="none"></rect>
-              <rect x="10.5" y="16.5" width="3" height="2.5" rx="0.6" fill="currentColor" stroke="none"></rect>
-            </svg>
+          <!-- Official STiM 2026 Brand Crest -->
+          <div class="hero-crest">
+            <div class="hero-crest__frame">
+              <img
+                src="assets/images/stim-logo.png"
+                alt="Logo Rasmi STiM"
+                class="hero-crest__logo"
+                width="54"
+                height="54"
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
             <span class="hero-crest__tag">STiM 2026</span>
           </div>
 
@@ -207,6 +223,41 @@
             <strong class="kpi-cell__value">RM <span class="kpi-accent" data-kpi-target="299">299</span></strong>
             <span class="kpi-cell__label" data-i18n="kpi.4.label">Seumur Hidup</span>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         C2. SAM — ANIMATED SCHOOL LOGO BILLBOARD (IMMEDIATELY AFTER STATS)
+         ====================================================================== -->
+    <section class="sam-section" id="sam" aria-labelledby="sam-heading">
+      <div class="container">
+        <div class="section-header section-header--center reveal">
+          <div class="sam-counter-pill" aria-live="polite">
+            <span class="hero-trust-pulse" aria-hidden="true"></span>
+            <span id="sam-counter-text" data-i18n="sam.home.loadingCounter">Sekolah Bersama STiM</span>
+          </div>
+          <h2 class="section-title sam-home-title" id="sam-heading">SAM</h2>
+          <p class="section-lead" id="sam-subtitle" data-i18n="sam.home.subtitle">
+            Dipercayai warga pendidik di seluruh Malaysia.
+          </p>
+        </div>
+      </div>
+
+      <div class="sam-billboard-wrap reveal">
+        <div class="sam-billboard-viewport" id="sam-billboard-viewport" role="region" aria-label="Senarai sekolah pengguna STiM">
+          <div class="sam-billboard-track" id="sam-billboard-track"></div>
+        </div>
+        <div class="container">
+          <p class="sam-billboard-empty" id="sam-billboard-empty" style="display: none;"></p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="sam-home-cta reveal">
+          <a href="sam/index.html" class="btn btn--mint" id="sam-explore-cta">
+            <span data-i18n="sam.home.cta">Terokai SAM →</span>
+          </a>
         </div>
       </div>
     </section>
@@ -642,41 +693,6 @@
               </li>
             </ul>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         F2. SAM — ANIMATED SCHOOL LOGO BILLBOARD
-         ====================================================================== -->
-    <section class="sam-section" id="sam" aria-labelledby="sam-heading">
-      <div class="container">
-        <div class="section-header section-header--center reveal">
-          <div class="sam-counter-pill" aria-live="polite">
-            <span class="hero-trust-pulse" aria-hidden="true"></span>
-            <span id="sam-counter-text" data-i18n="sam.home.loadingCounter">Sekolah Bersama STiM</span>
-          </div>
-          <h2 class="section-title sam-home-title" id="sam-heading">SAM</h2>
-          <p class="section-lead" id="sam-subtitle" data-i18n="sam.home.subtitle">
-            Dipercayai warga pendidik di seluruh Malaysia.
-          </p>
-        </div>
-      </div>
-
-      <div class="sam-billboard-wrap reveal">
-        <div class="sam-billboard-viewport" id="sam-billboard-viewport" role="region" aria-label="Senarai sekolah pengguna STiM">
-          <div class="sam-billboard-track" id="sam-billboard-track"></div>
-        </div>
-        <div class="container">
-          <p class="sam-billboard-empty" id="sam-billboard-empty" style="display: none;"></p>
-        </div>
-      </div>
-
-      <div class="container">
-        <div class="sam-home-cta reveal">
-          <a href="sam/index.html" class="btn btn--mint" id="sam-explore-cta">
-            <span data-i18n="sam.home.cta">Terokai SAM →</span>
-          </a>
         </div>
       </div>
     </section>
@@ -1181,5 +1197,6 @@
   <script defer src="js/main.js?v=20261223c"></script>
   <script defer src="js/update-centre-config.js?v=20261223c"></script>
   <script defer src="js/sam-billboard.js?v=20261223c"></script>
+  <script defer src="js/hero-logo-scroll.js?v=20261225a"></script>
 </body>
 </html>
