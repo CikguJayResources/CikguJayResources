@@ -41,6 +41,7 @@
     filterStatus: "",
     filterLogo: "",
     filterLocation: "",
+    filterReview: "",
     selectedIds: new Set()
   };
 
@@ -189,6 +190,7 @@
     if (state.filterStatus) params.set("status", state.filterStatus);
     if (state.filterLogo) params.set("logo_verified", state.filterLogo);
     if (state.filterLocation) params.set("location_status", state.filterLocation);
+    if (state.filterReview) params.set("review_required", state.filterReview);
 
     const data = await api(`/api/v1/admin/sam/schools?${params.toString()}`);
     const ov = data.overview || {};
@@ -231,6 +233,11 @@
           <strong style="color:${((ov.pending_locations ?? 0) + (ov.missing_locations ?? 0) + (ov.issue_locations ?? 0)) > 0 ? "#FCD34D" : "var(--color-secondary)"};">${(ov.pending_locations ?? 0) + (ov.missing_locations ?? 0) + (ov.issue_locations ?? 0)}</strong>
           <small>${ov.pending_locations ?? 0} tunggu · ${ov.missing_locations ?? 0} tiada · ${ov.issue_locations ?? 0} isu</small>
         </div>
+        <div class="admin-stat" id="sam-stat-review" style="cursor:pointer;" title="Klik untuk tapis rekod bertanda Perlu Semakan">
+          <span>Rekod Perlu Semakan</span>
+          <strong style="color:${(ov.review_required_count ?? 0) > 0 ? "#FCD34D" : "var(--color-secondary)"};">${ov.review_required_count ?? 0}</strong>
+          <small>Semakan kod / negeri / aset</small>
+        </div>
       </div>
 
       <div id="sam-subtab-body"></div>
@@ -258,6 +265,12 @@
     document.getElementById("sam-stat-loc-review")?.addEventListener("click", () => {
       state.subtab = "schools";
       state.filterLocation = state.filterLocation === "needs_review" ? "" : "needs_review";
+      renderSamModule(ctx);
+    });
+
+    document.getElementById("sam-stat-review")?.addEventListener("click", () => {
+      state.subtab = "schools";
+      state.filterReview = state.filterReview === "1" ? "" : "1";
       renderSamModule(ctx);
     });
 
@@ -357,11 +370,14 @@
                         </div>
                       </td>
                       <td>
-                        <strong>${esc(s.full_name)}</strong>
+                        <strong>${esc(s.display_name || s.full_name)}</strong>
                         ${s.is_featured ? `<span style="color:var(--color-secondary);font-size:0.72rem;margin-left:0.35rem;">★ Pilihan</span>` : ""}
+                        ${s.review_required ? `<span class="sam-loc-pill sam-loc-pill--ambiguous" style="margin-left:0.35rem;">⚠ Semakan</span>` : ""}
+                        ${s.display_name && s.display_name !== s.full_name ? `<div style="font-size:0.74rem;color:var(--color-text-secondary);">${esc(s.full_name)}</div>` : ""}
                         <div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.15rem;">
-                          ${s.school_code ? `<code>${esc(s.school_code)}</code> · ` : ""}
-                          ${!s.logo_verified ? `<span style="color:#FCD34D;">⚠ Perlu semakan logo</span>` : `<span style="color:var(--color-secondary);">✓ Logo disahkan</span>`}
+                          ${s.school_code ? `<code>${esc(s.school_code)}</code>${s.alternate_school_code ? ` <span style="color:#FCD34D;">(alt: ${esc(s.alternate_school_code)})</span>` : ""} · ` : ""}
+                          ${!s.logo_verified ? `<span style="color:#FCD34D;">⏳ Logo: Menunggu Aset</span>` : `<span style="color:var(--color-secondary);">✓ Logo: Disahkan</span>`}
+                          ${Array.isArray(s.source_urls) && s.source_urls.length ? ` · <span style="color:var(--color-text-secondary);">${s.source_urls.length} sumber</span>` : ""}
                         </div>
                       </td>
                       <td><span class="product-tag">${esc(s.category)}</span></td>
@@ -528,12 +544,20 @@
       extraHtml: `
         <div class="admin-form-grid">
           <div class="form-group">
-            <label class="form-label">Nama Penuh Sekolah *</label>
-            <input type="text" id="sm-name" class="form-control" value="${esc(school?.full_name || "")}" placeholder="cth: SK Taman Melati" required />
+            <label class="form-label">Nama Penuh Rasmi Sekolah *</label>
+            <input type="text" id="sm-name" class="form-control" value="${esc(school?.full_name || "")}" placeholder="cth: Sekolah Kebangsaan Taman Melati" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Paparan (Display Name)</label>
+            <input type="text" id="sm-display" class="form-control" value="${esc(school?.display_name || school?.full_name || "")}" placeholder="cth: SK Taman Melati" />
           </div>
           <div class="form-group">
             <label class="form-label">Kod Sekolah (Pilihan)</label>
             <input type="text" id="sm-code" class="form-control" value="${esc(school?.school_code || "")}" placeholder="cth: WBA0012" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kod Alternatif / Percanggahan</label>
+            <input type="text" id="sm-altcode" class="form-control" value="${esc(school?.alternate_school_code || "")}" placeholder="cth: NJA4006 (jika ada)" />
           </div>
           <div class="form-group">
             <label class="form-label">Kategori Sekolah</label>
@@ -549,8 +573,16 @@
             </select>
           </div>
           <div class="form-group">
-            <label class="form-label">Daerah / PPD</label>
+            <label class="form-label">Daerah</label>
             <input type="text" id="sm-district" class="form-control" value="${esc(school?.district || "")}" placeholder="cth: Kota Belud" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">PPD / Agensi Pendidikan</label>
+            <input type="text" id="sm-ppd" class="form-control" value="${esc(school?.ppd_agency || "")}" placeholder="cth: PPD Baram" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Poskod</label>
+            <input type="text" id="sm-postcode" class="form-control" value="${esc(school?.postcode || "")}" placeholder="cth: 98050" />
           </div>
           <div class="form-group">
             <label class="form-label">Tarikh Pendaftaran (Pilihan)</label>
@@ -618,6 +650,25 @@
             <span>Sahkan Koordinat Lokasi (paparkan sebagai penanda di Peta Malaysia awam)</span>
           </label>
         </div>
+        <div class="form-group" style="margin-top:0.85rem;padding-top:0.85rem;border-top:1px solid var(--color-border-white);">
+          <label class="checkbox-pill" style="display:inline-flex;margin-bottom:0.5rem;">
+            <input type="checkbox" id="sm-review-req" ${school?.review_required ? "checked" : ""} />
+            <span>Tandakan Rekod Ini Perlu Semakan Pentadbir (Review Required)</span>
+          </label>
+          <textarea id="sm-review-notes" class="form-control" rows="2" placeholder="Nota semakan / percanggahan kod / lokasi...">${esc(school?.review_notes || "")}</textarea>
+          ${
+            Array.isArray(school?.source_urls) && school.source_urls.length
+              ? `<div style="margin-top:0.55rem;">
+                  <div style="font-size:0.75rem;color:var(--color-text-muted);margin-bottom:0.25rem;">Pautan Sumber Rujukan (${school.source_urls.length}):</div>
+                  <div style="display:flex;flex-direction:column;gap:0.2rem;font-size:0.74rem;">
+                    ${school.source_urls
+                      .map((u, idx) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-secondary);word-break:break-all;">${idx + 1}. ${esc(u)} &nearr;</a>`)
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
+        </div>
       `,
       onConfirm: async () => {
         const latRaw = document.getElementById("sm-lat").value.trim();
@@ -626,14 +677,20 @@
         const verifiedChecked = document.getElementById("sm-loc-verified").checked;
         const payload = {
           full_name: document.getElementById("sm-name").value.trim(),
+          display_name: document.getElementById("sm-display").value.trim(),
           school_code: document.getElementById("sm-code").value.trim(),
+          alternate_school_code: document.getElementById("sm-altcode").value.trim(),
           category: document.getElementById("sm-cat").value,
           state: document.getElementById("sm-state").value,
           district: document.getElementById("sm-district").value.trim(),
+          ppd_agency: document.getElementById("sm-ppd").value.trim(),
+          postcode: document.getElementById("sm-postcode").value.trim(),
           registration_date: document.getElementById("sm-regdate").value || null,
           website_url: document.getElementById("sm-web").value.trim(),
           status: document.getElementById("sm-status").value,
           is_featured: document.getElementById("sm-featured").checked,
+          review_required: document.getElementById("sm-review-req").checked,
+          review_notes: document.getElementById("sm-review-notes").value.trim(),
           latitude: hasCoords ? Number(latRaw) : null,
           longitude: hasCoords ? Number(lngRaw) : null,
           full_address: document.getElementById("sm-address").value.trim(),
@@ -889,10 +946,14 @@
       bodyHtml: `<p style="font-size:0.83rem;color:var(--color-text-muted);">Muat naik fail <code>.csv</code> atau <code>.xlsx</code> dengan lajur: <code>full_name</code> (atau <code>nama_sekolah</code>), <code>state</code>, <code>district</code>, <code>category</code>, <code>school_code</code>, serta pilihan <code>latitude</code>, <code>longitude</code>, <code>full_address</code>. Koordinat sedia ada bagi rekod pendua dikekalkan; sekolah baharu akan dikesan lokasinya secara automatik untuk pengesahan pentadbir.</p>`,
       extraHtml: `
         <div class="form-group">
-          <label class="form-label">Pilih Fail CSV atau Excel (.csv, .xlsx, .xls)</label>
-          <input type="file" id="sam-import-file" class="form-control" accept=".csv,.xlsx,.xls" />
+          <label class="form-label">Pilih Fail JSON, CSV atau Excel (.json, .csv, .xlsx, .xls)</label>
+          <input type="file" id="sam-import-file" class="form-control" accept=".json,.csv,.xlsx,.xls" />
         </div>
-        <div class="form-group">
+        <div class="form-group" style="display:flex;flex-direction:column;gap:0.45rem;">
+          <label class="checkbox-pill" style="display:inline-flex;">
+            <input type="checkbox" id="sam-import-upsert" checked />
+            <span>Mod Idempotent (kemas kini metadata sekolah sedia ada tanpa mencipta pendua)</span>
+          </label>
           <label class="checkbox-pill" style="display:inline-flex;">
             <input type="checkbox" id="sam-import-autogeo" checked />
             <span>Jalankan pengesanan lokasi automatik (OpenStreetMap) bagi sekolah baharu</span>
@@ -901,15 +962,17 @@
         <div id="sam-import-preview" style="font-size:0.82rem;color:var(--color-text-secondary);"></div>
       `,
       onConfirm: async () => {
-        if (!parsedRows.length) throw new Error("Sila pilih fail CSV atau Excel yang mengandungi sekurang-kurangnya 1 rekod sekolah.");
+        if (!parsedRows.length) throw new Error("Sila pilih fail JSON, CSV atau Excel yang mengandungi sekurang-kurangnya 1 rekod sekolah.");
         const autoGeocode = document.getElementById("sam-import-autogeo")?.checked !== false;
+        const upsertMode = document.getElementById("sam-import-upsert")?.checked === true;
         const res = await api("/api/v1/admin/sam/schools/import", {
           method: "POST",
-          body: JSON.stringify({ rows: parsedRows, auto_geocode: autoGeocode })
+          body: JSON.stringify({ rows: parsedRows, auto_geocode: autoGeocode, mode: upsertMode ? "upsert" : "skip" })
         });
         alert(
           `Laporan Import Pukal SAM:\n` +
-          `• Jumlah sekolah diimport: ${res.total_imported ?? res.inserted}\n` +
+          `• Sekolah baharu ditambah: ${res.inserted ?? 0}\n` +
+          `• Rekod sedia ada dikemas kini: ${res.updated_existing ?? 0}\n` +
           `• Lokasi berjaya dikesan: ${res.identified_locations ?? 0}\n` +
           `• Menunggu pengesahan lokasi: ${res.awaiting_verification ?? 0}\n` +
           `• Carian lokasi gagal: ${res.failed_searches ?? 0}\n` +
@@ -927,7 +990,11 @@
       previewEl.textContent = "Membaca fail...";
       try {
         const lower = file.name.toLowerCase();
-        if (lower.endsWith(".csv")) {
+        if (lower.endsWith(".json")) {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          parsedRows = Array.isArray(data) ? data : (Array.isArray(data.schools) ? data.schools : []);
+        } else if (lower.endsWith(".csv")) {
           const text = await file.text();
           parsedRows = parseCsvText(text);
         } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
@@ -938,9 +1005,9 @@
           const csv = XLSX.utils.sheet_to_csv(sheet);
           parsedRows = parseCsvText(csv);
         } else {
-          throw new Error("Format fail tidak disokong. Sila gunakan .csv atau .xlsx.");
+          throw new Error("Format fail tidak disokong. Sila gunakan .json, .csv atau .xlsx.");
         }
-        const sample = parsedRows.slice(0, 3).map((r) => `${r.full_name} (${r.state})`).join(", ");
+        const sample = parsedRows.slice(0, 3).map((r) => `${r.display_name || r.official_name || r.full_name} (${r.state})`).join(", ");
         previewEl.innerHTML = `<strong style="color:var(--color-secondary);">${parsedRows.length} baris dikesan.</strong>${sample ? `<br/>Contoh: ${esc(sample)}` : ""}`;
       } catch (err) {
         parsedRows = [];

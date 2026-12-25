@@ -14,6 +14,28 @@ const VALID_LOGO_EXTS = new Set(["png", "jpg", "jpeg", "webp", "svg"]);
 const VALID_ORDERS = new Set(["alphabetical", "newest", "state", "featured_first", "custom"]);
 const VALID_MODES = new Set(["logo_only", "logo_and_name"]);
 const VALID_LOC_STATUS = new Set(["missing", "pending", "verified", "ambiguous", "failed"]);
+const VALID_LOGO_STATUS = new Set(["verified", "pending_school_asset", "candidate_review", "missing"]);
+
+function parseSourceUrls(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map((u) => sanitizeWebsiteUrl(String(u || ""))).filter(Boolean).slice(0, 20);
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map((u) => sanitizeWebsiteUrl(String(u || ""))).filter(Boolean).slice(0, 20);
+      }
+    } catch {
+      return raw
+        .split(/[\n,;]+/)
+        .map((u) => sanitizeWebsiteUrl(u))
+        .filter(Boolean)
+        .slice(0, 20);
+    }
+  }
+  return [];
+}
 
 // Malaysia bounding box (Peninsular Malaysia, Sabah, Sarawak & W.P. Labuan)
 const MY_LAT_MIN = 0.8;
@@ -352,12 +374,17 @@ function formatSchoolPublic(row: any, apiBase: string) {
   return {
     id: row.id,
     full_name: row.full_name,
+    display_name: row.display_name || row.full_name,
     school_code: row.school_code || "",
     category: row.category || "SK",
+    school_type: row.school_type || "",
     state: row.state || "",
     district: row.district || "",
+    ppd_agency: row.ppd_agency || "",
+    postcode: row.postcode || "",
     logo_url: logoUrl,
     logo_verified: row.logo_verified === 1,
+    logo_status: row.logo_status || (row.logo_verified === 1 && logoUrl ? "verified" : "pending_school_asset"),
     website_url: row.website_url || "",
     is_featured: row.is_featured === 1,
     latitude: locationVerified ? lat : null,
@@ -371,6 +398,11 @@ function formatSchoolAdmin(row: any, apiBase: string) {
   const pub = formatSchoolPublic(row, apiBase);
   return {
     ...pub,
+    alternate_school_code: row.alternate_school_code || "",
+    logo_source_url: row.logo_source_url || "",
+    source_urls: parseSourceUrls(row.source_urls_json),
+    review_required: row.review_required === 1,
+    review_notes: row.review_notes || "",
     latitude: parseCoord(row.latitude),
     longitude: parseCoord(row.longitude),
     full_address: row.full_address || "",
@@ -695,18 +727,20 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
     const status = c.req.query("status")?.trim() || "";
     const logoVerified = c.req.query("logo_verified")?.trim() || "";
     const locationStatus = c.req.query("location_status")?.trim() || "";
+    const reviewRequired = c.req.query("review_required")?.trim() || "";
 
     let sql = "SELECT * FROM sam_schools WHERE 1=1";
     const binds: any[] = [];
     if (q) {
-      sql += " AND (LOWER(full_name) LIKE ? OR LOWER(school_code) LIKE ? OR LOWER(district) LIKE ? OR LOWER(state) LIKE ?)";
-      binds.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
+      sql += " AND (LOWER(full_name) LIKE ? OR LOWER(display_name) LIKE ? OR LOWER(school_code) LIKE ? OR LOWER(district) LIKE ? OR LOWER(state) LIKE ? OR LOWER(ppd_agency) LIKE ?)";
+      binds.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`);
     }
     if (state) { sql += " AND state = ?"; binds.push(state); }
     if (category) { sql += " AND category = ?"; binds.push(category); }
     if (status) { sql += " AND status = ?"; binds.push(status); }
     if (logoVerified === "0") { sql += " AND (logo_verified = 0 OR logo_url = '')"; }
     if (logoVerified === "1") { sql += " AND logo_verified = 1 AND logo_url != ''"; }
+    if (reviewRequired === "1") { sql += " AND review_required = 1"; }
     if (locationStatus === "needs_review") {
       sql += " AND location_status IN ('missing', 'pending', 'ambiguous', 'failed')";
     } else if (locationStatus === "issues") {
@@ -730,7 +764,8 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
            SUM(CASE WHEN location_status = 'verified' AND latitude IS NOT NULL AND longitude IS NOT NULL THEN 1 ELSE 0 END) AS verified_locations,
            SUM(CASE WHEN location_status = 'pending' THEN 1 ELSE 0 END) AS pending_locations,
            SUM(CASE WHEN location_status = 'missing' OR location_status IS NULL THEN 1 ELSE 0 END) AS missing_locations,
-           SUM(CASE WHEN location_status IN ('ambiguous', 'failed') THEN 1 ELSE 0 END) AS issue_locations
+           SUM(CASE WHEN location_status IN ('ambiguous', 'failed') THEN 1 ELSE 0 END) AS issue_locations,
+           SUM(CASE WHEN review_required = 1 THEN 1 ELSE 0 END) AS review_required_count
          FROM sam_schools`
       )
       .first<any>();
@@ -747,7 +782,8 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
         verified_locations: Number(overview?.verified_locations ?? 0),
         pending_locations: Number(overview?.pending_locations ?? 0),
         missing_locations: Number(overview?.missing_locations ?? 0),
-        issue_locations: Number(overview?.issue_locations ?? 0)
+        issue_locations: Number(overview?.issue_locations ?? 0),
+        review_required_count: Number(overview?.review_required_count ?? 0)
       },
       settings: formatSettings(settingsRow),
       schools: results.map((r: any) => formatSchoolAdmin(r, apiBase))
@@ -761,12 +797,21 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
     const admin = c.get("admin")!;
     const body = await c.req.json().catch(() => null);
 
-    const fullName = String(body?.full_name || "").trim().replace(/\s+/g, " ");
+    const fullName = String(body?.full_name || body?.official_name || "").trim().replace(/\s+/g, " ");
+    const displayName = String(body?.display_name || fullName).trim().replace(/\s+/g, " ");
     const state = String(body?.state || "").trim();
     const district = String(body?.district || "").trim();
+    const ppdAgency = String(body?.ppd_agency || "").trim();
+    const postcode = String(body?.postcode || "").trim();
     const schoolCode = String(body?.school_code || "").trim().toUpperCase();
+    const altCode = String(body?.alternate_school_code || "").trim().toUpperCase();
     const category = body?.category ? normalizeCategory(body.category) : guessCategoryFromName(fullName);
+    const schoolType = String(body?.school_type || "").trim();
     const websiteUrl = sanitizeWebsiteUrl(body?.website_url || "");
+    const logoSourceUrl = sanitizeWebsiteUrl(body?.logo_source_url || "");
+    const sourceUrlsJson = JSON.stringify(parseSourceUrls(body?.source_urls ?? body?.source_urls_json));
+    const reviewRequired = body?.review_required ? 1 : 0;
+    const reviewNotes = String(body?.review_notes || "").trim();
     const registrationDate = body?.registration_date ? String(body.registration_date).trim() : null;
     const status = body?.status === "hidden" ? "hidden" : "published";
     const isFeatured = body?.is_featured ? 1 : 0;
@@ -813,21 +858,32 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
 
     await c.env.DB.prepare(
       `INSERT INTO sam_schools (
-        id, full_name, normalized_name, school_code, category, state, district,
-        logo_key, logo_url, logo_verified, logo_source_note, website_url,
+        id, full_name, display_name, normalized_name, school_code, alternate_school_code,
+        category, school_type, state, district, ppd_agency, postcode,
+        logo_key, logo_url, logo_verified, logo_status, logo_source_url, logo_source_note,
+        website_url, source_urls_json, review_required, review_notes,
         registration_date, status, is_featured, sort_order,
         latitude, longitude, full_address, location_status, geocode_source, geocode_note, last_geocoded_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, '', 0, 'Menunggu pengesahan logo rasmi', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, '', 0, 'pending_school_asset', ?, 'Menunggu pengesahan logo rasmi', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         id,
         fullName,
+        displayName,
         norm,
         schoolCode,
+        altCode,
         category,
+        schoolType,
         state,
         district,
+        ppdAgency,
+        postcode,
+        logoSourceUrl,
         websiteUrl,
+        sourceUrlsJson,
+        reviewRequired,
+        reviewNotes,
         registrationDate,
         status,
         isFeatured,
@@ -868,11 +924,27 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
     if (!existing) return c.json({ error: "NOT_FOUND", message: "Sekolah tidak ditemui." }, 404);
 
     const fullName = body?.full_name !== undefined ? String(body.full_name).trim().replace(/\s+/g, " ") : existing.full_name;
+    const displayName = body?.display_name !== undefined ? String(body.display_name).trim().replace(/\s+/g, " ") : existing.display_name || fullName;
     const state = body?.state !== undefined ? String(body.state).trim() : existing.state;
     const district = body?.district !== undefined ? String(body.district).trim() : existing.district;
+    const ppdAgency = body?.ppd_agency !== undefined ? String(body.ppd_agency).trim() : existing.ppd_agency || "";
+    const postcode = body?.postcode !== undefined ? String(body.postcode).trim() : existing.postcode || "";
     const schoolCode = body?.school_code !== undefined ? String(body.school_code).trim().toUpperCase() : existing.school_code;
+    const altCode = body?.alternate_school_code !== undefined ? String(body.alternate_school_code).trim().toUpperCase() : existing.alternate_school_code || "";
     const category = body?.category !== undefined ? normalizeCategory(body.category) : existing.category;
+    const schoolType = body?.school_type !== undefined ? String(body.school_type).trim() : existing.school_type || "";
     const websiteUrl = body?.website_url !== undefined ? sanitizeWebsiteUrl(body.website_url) : existing.website_url;
+    const logoSourceUrl = body?.logo_source_url !== undefined ? sanitizeWebsiteUrl(body.logo_source_url) : existing.logo_source_url || "";
+    const sourceUrlsJson =
+      body?.source_urls !== undefined || body?.source_urls_json !== undefined
+        ? JSON.stringify(parseSourceUrls(body?.source_urls ?? body?.source_urls_json))
+        : existing.source_urls_json || "[]";
+    const reviewRequired = body?.review_required !== undefined ? (body.review_required ? 1 : 0) : Number(existing.review_required ?? 0);
+    const reviewNotes = body?.review_notes !== undefined ? String(body.review_notes).trim() : existing.review_notes || "";
+    const logoStatus =
+      body?.logo_status && VALID_LOGO_STATUS.has(String(body.logo_status))
+        ? String(body.logo_status)
+        : existing.logo_status || (existing.logo_verified === 1 ? "verified" : "pending_school_asset");
     const registrationDate = body?.registration_date !== undefined ? (body.registration_date ? String(body.registration_date).trim() : null) : existing.registration_date;
     const status = body?.status && ["published", "hidden"].includes(body.status) ? body.status : existing.status;
     const isFeatured = body?.is_featured !== undefined ? (body.is_featured ? 1 : 0) : existing.is_featured;
@@ -920,20 +992,24 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
 
     await c.env.DB.prepare(
       `UPDATE sam_schools SET
-         full_name = ?, normalized_name = ?, school_code = ?, category = ?,
-         state = ?, district = ?, website_url = ?, registration_date = ?,
+         full_name = ?, display_name = ?, normalized_name = ?, school_code = ?, alternate_school_code = ?,
+         category = ?, school_type = ?, state = ?, district = ?, ppd_agency = ?, postcode = ?,
+         website_url = ?, registration_date = ?,
          status = ?, is_featured = ?, sort_order = ?,
-         logo_verified = ?, logo_source_note = ?,
+         logo_verified = ?, logo_status = ?, logo_source_url = ?, logo_source_note = ?,
+         source_urls_json = ?, review_required = ?, review_notes = ?,
          latitude = ?, longitude = ?, full_address = ?,
          location_status = ?, geocode_source = ?, geocode_note = ?, last_geocoded_at = ?,
          updated_at = datetime('now')
        WHERE id = ?`
     )
       .bind(
-        fullName, norm, schoolCode, category,
-        state, district, websiteUrl, registrationDate,
+        fullName, displayName, norm, schoolCode, altCode,
+        category, schoolType, state, district, ppdAgency, postcode,
+        websiteUrl, registrationDate,
         status, isFeatured, sortOrder,
-        logoVerified, logoNote,
+        logoVerified, logoStatus, logoSourceUrl, logoNote,
+        sourceUrlsJson, reviewRequired, reviewNotes,
         nextLat, nextLng, nextAddress,
         nextLocStatus, nextGeocodeSource, nextGeocodeNote, nextLastGeocodedAt,
         id
@@ -1000,7 +1076,8 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
 
     await c.env.DB.prepare(
       `UPDATE sam_schools
-       SET logo_key = ?, logo_url = ?, logo_verified = 1, logo_source_note = ?, updated_at = datetime('now')
+       SET logo_key = ?, logo_url = ?, logo_verified = 1, logo_status = 'verified',
+           logo_source_note = ?, updated_at = datetime('now')
        WHERE id = ?`
     )
       .bind(newKey, logoUrl, note, id)
@@ -1332,7 +1409,7 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
     });
   });
 
-  // Bulk Import Schools (validated JSON rows parsed from CSV or Excel in Admin UI)
+  // Bulk Import Schools (idempotent JSON / CSV / Excel rows)
   app.post("/api/v1/admin/sam/schools/import", requireAdmin, async (c) => {
     const denied = requireWriteRole(c);
     if (denied) return denied;
@@ -1340,13 +1417,14 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
     const body = await c.req.json().catch(() => null);
     const rows = Array.isArray(body?.rows) ? body.rows.slice(0, 500) : [];
     const autoGeocode = body?.auto_geocode !== false;
+    const upsertMode = body?.mode === "upsert" || body?.update_existing === true;
 
     if (!rows.length) {
       return c.json({ error: "VALIDATION_ERROR", message: "Tiada baris data sekolah ditemui dalam fail import." }, 400);
     }
 
     const { results: existing } = await c.env.DB.prepare(
-      "SELECT id, normalized_name, state, school_code, latitude, longitude, location_status FROM sam_schools"
+      "SELECT id, full_name, normalized_name, state, school_code, latitude, longitude, location_status, logo_verified, logo_url FROM sam_schools"
     ).all<any>();
     const existingPair = new Map<string, any>(
       existing.map((r: any) => [`${r.normalized_name}||${String(r.state || "").toLowerCase()}`, r])
@@ -1358,6 +1436,7 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
     let nextOrder = Number(maxOrderRow?.m ?? 0) + 1;
 
     let inserted = 0;
+    let updatedExisting = 0;
     let skippedDuplicates = 0;
     let identifiedLocations = 0;
     let awaitingVerification = 0;
@@ -1369,13 +1448,23 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
 
     for (let i = 0; i < rows.length; i++) {
       const raw = rows[i] || {};
-      const fullName = String(raw.full_name || raw.nama_sekolah || raw.name || "").trim().replace(/\s+/g, " ");
+      const fullName = String(raw.official_name || raw.full_name || raw.nama_sekolah || raw.name || "").trim().replace(/\s+/g, " ");
+      const displayName = String(raw.display_name || fullName).trim().replace(/\s+/g, " ");
       const state = String(raw.state || raw.negeri || "").trim();
       const district = String(raw.district || raw.daerah || "").trim();
+      const ppdAgency = String(raw.ppd_agency || raw.ppd || "").trim();
+      const postcode = String(raw.postcode || raw.poskod || "").trim();
       const schoolCode = String(raw.school_code || raw.kod_sekolah || "").trim().toUpperCase();
+      const altCode = String(raw.alternate_school_code || "").trim().toUpperCase();
       const category = raw.category || raw.kategori ? normalizeCategory(raw.category || raw.kategori) : guessCategoryFromName(fullName);
+      const schoolType = String(raw.school_type || raw.jenis_sekolah || "").trim();
       const websiteUrl = sanitizeWebsiteUrl(raw.website_url || raw.laman_web || "");
       const fullAddress = String(raw.full_address || raw.alamat || "").trim();
+      const logoSourceUrl = sanitizeWebsiteUrl(raw.logo_source_url || "");
+      const logoSourceNote = String(raw.logo_source_note || "Diimport secara pukal — menunggu logo").trim();
+      const sourceUrlsJson = JSON.stringify(parseSourceUrls(raw.source_urls ?? raw.source_urls_json));
+      const reviewRequired = raw.review_required === true || String(raw.review_required || "") === "1" ? 1 : 0;
+      const reviewNotes = String(raw.review_notes || "").trim();
       const status = String(raw.status || "published").toLowerCase() === "hidden" ? "hidden" : "published";
       const isFeatured = raw.is_featured === true || String(raw.is_featured || "").toLowerCase() === "true" || String(raw.is_featured || "") === "1" ? 1 : 0;
 
@@ -1385,10 +1474,83 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
       }
 
       const norm = normalizeSchoolName(fullName);
-      const pairKey = `${norm}||${state.toLowerCase()}`;
-      if (existingPair.has(pairKey) || (schoolCode && existingCodes.has(schoolCode))) {
-        // Duplicate detected — existing verified GPS coordinates are preserved untouched
-        skippedDuplicates++;
+      const dispNorm = normalizeSchoolName(displayName);
+      const stateLow = state.toLowerCase();
+      const aliases: string[] = Array.isArray(raw.match_aliases)
+        ? raw.match_aliases.map((a: any) => normalizeSchoolName(String(a || ""))).filter(Boolean)
+        : [];
+
+      // Idempotent match: 1) school_code first, 2) normalized full/display/alias + state
+      let matched: any = null;
+      if (schoolCode && existingCodes.has(schoolCode)) {
+        matched = existingCodes.get(schoolCode);
+      } else if (existingPair.has(`${norm}||${stateLow}`)) {
+        matched = existingPair.get(`${norm}||${stateLow}`);
+      } else if (existingPair.has(`${dispNorm}||${stateLow}`)) {
+        matched = existingPair.get(`${dispNorm}||${stateLow}`);
+      } else {
+        for (const al of aliases) {
+          if (existingPair.has(`${al}||${stateLow}`)) {
+            matched = existingPair.get(`${al}||${stateLow}`);
+            break;
+          }
+        }
+      }
+
+      if (matched) {
+        if (!upsertMode) {
+          skippedDuplicates++;
+          continue;
+        }
+        // Upsert metadata without overwriting already-verified logos or already-verified GPS coordinates
+        let lat = parseCoord(raw.latitude ?? raw.lat);
+        let lng = parseCoord(raw.longitude ?? raw.lng ?? raw.lon);
+        const keepVerifiedCoords = matched.location_status === "verified" && isValidMalaysiaCoords(parseCoord(matched.latitude), parseCoord(matched.longitude));
+        const nextLat = keepVerifiedCoords ? matched.latitude : (isValidMalaysiaCoords(lat, lng) ? lat : matched.latitude);
+        const nextLng = keepVerifiedCoords ? matched.longitude : (isValidMalaysiaCoords(lat, lng) ? lng : matched.longitude);
+        const nextLocStatus = keepVerifiedCoords
+          ? "verified"
+          : (VALID_LOC_STATUS.has(String(raw.location_status || "")) && raw.location_status !== "verified"
+              ? String(raw.location_status)
+              : (isValidMalaysiaCoords(lat, lng) ? "pending" : matched.location_status || "missing"));
+
+        stmts.push(
+          c.env.DB.prepare(
+            `UPDATE sam_schools SET
+               full_name = ?, display_name = ?, normalized_name = ?,
+               school_code = CASE WHEN ? != '' THEN ? ELSE school_code END,
+               alternate_school_code = CASE WHEN ? != '' THEN ? ELSE alternate_school_code END,
+               category = ?, school_type = CASE WHEN ? != '' THEN ? ELSE school_type END,
+               district = CASE WHEN ? != '' THEN ? ELSE district END,
+               ppd_agency = CASE WHEN ? != '' THEN ? ELSE ppd_agency END,
+               postcode = CASE WHEN ? != '' THEN ? ELSE postcode END,
+               full_address = CASE WHEN ? != '' THEN ? ELSE full_address END,
+               logo_source_url = CASE WHEN ? != '' THEN ? ELSE logo_source_url END,
+               source_urls_json = CASE WHEN ? != '[]' THEN ? ELSE source_urls_json END,
+               review_required = ?, review_notes = CASE WHEN ? != '' THEN ? ELSE review_notes END,
+               latitude = ?, longitude = ?, location_status = ?,
+               geocode_note = CASE WHEN ? != '' THEN ? ELSE geocode_note END,
+               updated_at = datetime('now')
+             WHERE id = ?`
+          ).bind(
+            fullName, displayName, norm,
+            schoolCode, schoolCode,
+            altCode, altCode,
+            category, schoolType, schoolType,
+            district, district,
+            ppdAgency, ppdAgency,
+            postcode, postcode,
+            fullAddress, fullAddress,
+            logoSourceUrl, logoSourceUrl,
+            sourceUrlsJson, sourceUrlsJson,
+            reviewRequired, reviewNotes, reviewNotes,
+            nextLat, nextLng, nextLocStatus,
+            String(raw.location_note || ""), String(raw.location_note || ""),
+            matched.id
+          )
+        );
+        updatedExisting++;
+        importedIds.push(matched.id);
         continue;
       }
 
@@ -1396,28 +1558,27 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
       let lng = parseCoord(raw.longitude ?? raw.lng ?? raw.lon);
       let locStatus = "missing";
       let geoSource = "";
-      let geoNote = "";
+      let geoNote = String(raw.location_note || "");
       let addrOut = fullAddress;
       let lastGeoAt: string | null = null;
 
       if (isValidMalaysiaCoords(lat, lng)) {
-        locStatus = "pending";
+        locStatus = raw.location_status === "ambiguous" ? "ambiguous" : "pending";
         geoSource = "import";
-        geoNote = "Koordinat daripada fail import — menunggu pengesahan pentadbir.";
+        if (!geoNote) geoNote = "Koordinat daripada fail import — menunggu pengesahan pentadbir.";
         lastGeoAt = new Date().toISOString();
         identifiedLocations++;
         awaitingVerification++;
       } else {
         lat = null;
         lng = null;
-        // Attempt inline geocoding for up to 6 new rows to stay well within Worker timeout + Nominatim rate limit
         if (autoGeocode && inlineGeocoded < 6) {
           const geo = await geocodeSchoolWithCache(c.env.DB, { full_name: fullName, district, state });
           lat = geo.latitude;
           lng = geo.longitude;
           locStatus = geo.status;
           geoSource = "nominatim";
-          geoNote = geo.note;
+          geoNote = geoNote || geo.note;
           if (!addrOut && geo.display_name) addrOut = geo.display_name;
           lastGeoAt = new Date().toISOString();
           if (geo.status === "pending") {
@@ -1436,21 +1597,26 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
       }
 
       const id = `sam-${randomToken(6)}`;
-      existingPair.set(pairKey, { id });
+      existingPair.set(`${norm}||${stateLow}`, { id });
       if (schoolCode) existingCodes.set(schoolCode, { id });
       importedIds.push(id);
 
       stmts.push(
         c.env.DB.prepare(
           `INSERT INTO sam_schools (
-            id, full_name, normalized_name, school_code, category, state, district,
-            logo_key, logo_url, logo_verified, logo_source_note, website_url,
+            id, full_name, display_name, normalized_name, school_code, alternate_school_code,
+            category, school_type, state, district, ppd_agency, postcode,
+            logo_key, logo_url, logo_verified, logo_status, logo_source_url, logo_source_note,
+            website_url, source_urls_json, review_required, review_notes,
             status, is_featured, sort_order,
             latitude, longitude, full_address, location_status, geocode_source, geocode_note, last_geocoded_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, '', 0, 'Diimport secara pukal — menunggu logo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, '', 0, 'pending_school_asset', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).bind(
-          id, fullName, norm, schoolCode, category, state, district,
-          websiteUrl, status, isFeatured, nextOrder++,
+          id, fullName, displayName, norm, schoolCode, altCode,
+          category, schoolType, state, district, ppdAgency, postcode,
+          logoSourceUrl, logoSourceNote,
+          websiteUrl, sourceUrlsJson, reviewRequired, reviewNotes,
+          status, isFeatured, nextOrder++,
           lat, lng, addrOut, locStatus, geoSource, geoNote, lastGeoAt
         )
       );
@@ -1466,14 +1632,15 @@ export function registerSamRoutes(app: Hono<any>, deps: SamDeps) {
       adminUsername: admin.username,
       action: "sam.school.bulk_import",
       targetType: "sam_school",
-      details: `Import pukal: ${inserted} ditambah (${identifiedLocations} lokasi dikesan, ${awaitingVerification} menunggu pengesahan, ${failedSearches} gagal), ${skippedDuplicates} pendua dilangkau`,
+      details: `Import pukal: ${inserted} baharu, ${updatedExisting} dikemas kini, ${skippedDuplicates} pendua dilangkau`,
       result: "success"
     });
 
     return c.json({
       success: true,
       inserted,
-      total_imported: inserted,
+      updated_existing: updatedExisting,
+      total_imported: inserted + updatedExisting,
       identified_locations: identifiedLocations,
       awaiting_verification: awaitingVerification,
       failed_searches: failedSearches,
