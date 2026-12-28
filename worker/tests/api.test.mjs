@@ -256,6 +256,174 @@ async function run() {
   const helperLatestAfter = await req('/api/v1/updates/stim-helper/latest?platform=windows&arch=x64&channel=stable');
   assert.equal(helperLatestAfter.json.release.version, helperV1, 'STiM rollback must NOT alter STiM Helper latest release');
 
+  console.log('12. Alias endpoints (/api/updates/:productId/latest & /check) + invalid product (404)...');
+  const aliasLatest = await req('/api/updates/stim-helper/latest?platform=windows&arch=x64&channel=stable');
+  assert.equal(aliasLatest.status, 200);
+  assert.equal(aliasLatest.json.release.version, helperV1);
+  const badProd = await req('/api/v1/updates/nonexistent-product/latest');
+  assert.equal(badProd.status, 404);
+
+  console.log('13. Chunked R2 Multipart Upload (10 MB across 2 parts) + server-side DigestStream SHA-256 + draft replace + unpublish...');
+  const helperV2 = `2.8.${suffix}`;
+  const helperRel2 = await createRelease('stim-helper', helperV2, 'STiM Helper Multipart Release', 'windows', 'x64');
+
+  // Build 10 MB binary buffer split into 6 MB + 4 MB (satisfies R2 >= 5 MB non-final part rule!)
+  const part1 = Buffer.alloc(6 * 1024 * 1024, 0x41);
+  const part2 = Buffer.alloc(4 * 1024 * 1024, 0x42);
+  const full10Mb = Buffer.concat([part1, part2]);
+  const fullSha = crypto.createHash('sha256').update(full10Mb).digest('hex');
+
+  // 13a. Reject mismatched SHA-256 on multipart complete (must purge R2 object!)
+  const mpBadInit = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/init`, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      product_id: 'stim-helper',
+      os: 'windows',
+      arch: 'x64',
+      filename: `STiMHelper_Setup_v${helperV2}.exe`,
+      file_size: full10Mb.length,
+      expected_sha256: '0'.repeat(64)
+    })
+  });
+  assert.equal(mpBadInit.status, 201, `Multipart init failed: ${mpBadInit.text}`);
+  const bp1 = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/${mpBadInit.json.upload_id}/part/1`, {
+    method: 'PUT',
+    headers: { ...authHeaders, 'Content-Type': 'application/octet-stream' },
+    body: part1
+  });
+  assert.equal(bp1.status, 200);
+  const bp2 = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/${mpBadInit.json.upload_id}/part/2`, {
+    method: 'PUT',
+    headers: { ...authHeaders, 'Content-Type': 'application/octet-stream' },
+    body: part2
+  });
+  assert.equal(bp2.status, 200);
+  const badComp = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/${mpBadInit.json.upload_id}/complete`, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      parts: [
+        { partNumber: bp1.json.part_number, etag: bp1.json.etag },
+        { partNumber: bp2.json.part_number, etag: bp2.json.etag }
+      ],
+      expected_sha256: '0'.repeat(64)
+    })
+  });
+  assert.equal(badComp.status, 400);
+  assert.equal(badComp.json?.error, 'CHECKSUM_MISMATCH');
+
+  // 13b. Valid multipart upload with exact SHA-256 verification
+  const mpInit = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/init`, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      product_id: 'stim-helper',
+      os: 'windows',
+      arch: 'x64',
+      package_label: 'Windows 64-bit Installer',
+      filename: `STiMHelper_Setup_v${helperV2}.exe`,
+      file_size: full10Mb.length,
+      expected_sha256: fullSha
+    })
+  });
+  assert.equal(mpInit.status, 201);
+  const p1 = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/${mpInit.json.upload_id}/part/1`, {
+    method: 'PUT',
+    headers: { ...authHeaders, 'Content-Type': 'application/octet-stream' },
+    body: part1
+  });
+  const p2 = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/${mpInit.json.upload_id}/part/2`, {
+    method: 'PUT',
+    headers: { ...authHeaders, 'Content-Type': 'application/octet-stream' },
+    body: part2
+  });
+  const mpDone = await req(`/api/v1/admin/releases/${helperRel2}/artefacts/multipart/${mpInit.json.upload_id}/complete`, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      parts: [
+        { partNumber: p1.json.part_number, etag: p1.json.etag },
+        { partNumber: p2.json.part_number, etag: p2.json.etag }
+      ],
+      expected_sha256: fullSha
+    })
+  });
+  assert.equal(mpDone.status, 201, `Multipart complete failed: ${mpDone.text}`);
+  assert.equal(mpDone.json.artefact.sha256, fullSha);
+  assert.equal(mpDone.json.artefact.file_size, full10Mb.length);
+  assert.equal(mpDone.json.artefact.upload_mode, 'multipart');
+
+  // 13c. Draft replacement works BEFORE publishing
+  const replPayload = Buffer.from(`REPLACED-DRAFT-INSTALLER-${helperV2}`);
+  const replSha = crypto.createHash('sha256').update(replPayload).digest('hex');
+  const fdRepl = new FormData();
+  fdRepl.append('product_id', 'stim-helper');
+  fdRepl.append('os', 'windows');
+  fdRepl.append('arch', 'x64');
+  fdRepl.append('replace', 'true');
+  fdRepl.append('expected_sha256', replSha);
+  fdRepl.append('file', new Blob([replPayload], { type: 'application/octet-stream' }), `STiMHelper_Setup_v${helperV2}.exe`);
+  const replRes = await req(`/api/v1/admin/releases/${helperRel2}/artefacts`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: fdRepl
+  });
+  assert.equal(replRes.status, 201, `Draft replace failed: ${replRes.text}`);
+  assert.equal(replRes.json.artefact.sha256, replSha);
+
+  // Unpublished draft MUST NOT appear in /latest
+  const beforePub = await req('/api/v1/updates/stim-helper/latest?platform=windows&arch=x64&channel=stable');
+  assert.equal(beforePub.json.release.version, helperV1, 'Draft v2 must not leak to public /latest');
+
+  // Publish v2 -> verify public download matches replaced SHA-256 -> verify overwrite blocked (409) -> unpublish!
+  const pubV2 = await req(`/api/v1/admin/releases/${helperRel2}/status`, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'publish', product_id: 'stim-helper' })
+  });
+  assert.equal(pubV2.status, 200);
+
+  const dlV2 = await fetch(`${BASE}/api/v1/downloads/stim-helper/${helperRel2}`);
+  assert.equal(dlV2.status, 200);
+  const dlV2Buf = Buffer.from(await dlV2.arrayBuffer());
+  assert.equal(crypto.createHash('sha256').update(dlV2Buf).digest('hex'), replSha);
+
+  // Published release MUST reject overwrite even with replace=true!
+  const fdOver = new FormData();
+  fdOver.append('product_id', 'stim-helper');
+  fdOver.append('os', 'windows');
+  fdOver.append('arch', 'x64');
+  fdOver.append('replace', 'true');
+  fdOver.append('file', new Blob([Buffer.from('OVERWRITE-ATTEMPT')]), `STiMHelper_Setup_v${helperV2}.exe`);
+  const overRes = await req(`/api/v1/admin/releases/${helperRel2}/artefacts`, {
+    method: 'POST',
+    headers: authHeaders,
+    body: fdOver
+  });
+  assert.equal(overRes.status, 409);
+
+  // Unpublish v2 -> reverts to draft without deleting file!
+  const unpubRes = await req(`/api/v1/admin/releases/${helperRel2}/status`, {
+    method: 'POST',
+    headers: { ...authHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'unpublish', product_id: 'stim-helper' })
+  });
+  assert.equal(unpubRes.status, 200);
+  const afterUnpub = await req('/api/v1/updates/stim-helper/latest?platform=windows&arch=x64&channel=stable');
+  assert.equal(afterUnpub.json.release.version, helperV1);
+
+  console.log('14. Live R2 Storage Health Verification & Read/Write Probe...');
+  const stRes = await req('/api/v1/admin/storage', { headers: { Cookie: cookie } });
+  assert.equal(stRes.status, 200);
+  assert.equal(stRes.json.r2_health?.connected, true);
+  assert.equal(stRes.json.r2_health?.missing_in_r2_count, 0);
+  assert.ok(stRes.json.packages.every((p) => p.r2_verified === true), 'All uploaded packages must verify in R2');
+
+  const r2Probe = await req('/api/v1/admin/storage/test', { method: 'POST', headers: authHeaders });
+  assert.equal(r2Probe.status, 200, `R2 probe failed: ${r2Probe.text}`);
+  assert.equal(r2Probe.json.ok, true);
+
   console.log('ALL_MULTI_PRODUCT_API_TESTS_PASSED');
 }
 

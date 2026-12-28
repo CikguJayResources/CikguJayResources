@@ -128,25 +128,235 @@
     };
   }
 
-  function uploadFileWithProgress(url, formData, onProgress) {
+  const MULTIPART_THRESHOLD_BYTES = 8 * 1024 * 1024; // Files > 8 MB use R2 Chunked Multipart Upload
+  const DEFAULT_MAX_UPLOAD_BYTES = 500 * 1024 * 1024; // 500 MB ceiling
+
+  async function computeFileSha256(file) {
+    // Use native Web Crypto SHA-256 (fast C++ path; skip client pre-hash above 180 MB and rely on R2 DigestStream)
+    if (!file || !window.crypto?.subtle || file.size > 180 * 1024 * 1024) return null;
+    const buf = await file.arrayBuffer();
+    const digest = await window.crypto.subtle.digest("SHA-256", buf);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function uploadFileWithProgress(url, formData, onProgress, signal) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       xhr.open("POST", url);
       xhr.withCredentials = true;
       xhr.setRequestHeader("X-CSRF-Token", csrfToken);
+      const onAbort = () => xhr.abort();
+      if (signal) {
+        if (signal.aborted) return reject(new Error("Muat naik dibatalkan oleh pentadbir."));
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
       xhr.upload.onprogress = (ev) => {
         if (ev.lengthComputable && typeof onProgress === "function") {
-          onProgress(Math.round((ev.loaded / ev.total) * 100));
+          onProgress(Math.round((ev.loaded / ev.total) * 100), ev.loaded, ev.total);
         }
       };
       xhr.onload = () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
         const parsed = (() => { try { return JSON.parse(xhr.responseText || "{}"); } catch { return {}; } })();
         if (xhr.status >= 200 && xhr.status < 300) resolve(parsed);
         else reject(new Error(parsed.message || parsed.error || `Upload HTTP ${xhr.status}`));
       };
-      xhr.onerror = () => reject(new Error("Ralat rangkaian semasa muat naik."));
+      xhr.onabort = () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        reject(new Error("Muat naik dibatalkan oleh pentadbir."));
+      };
+      xhr.onerror = () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        reject(new Error("Ralat rangkaian semasa muat naik."));
+      };
       xhr.send(formData);
     });
+  }
+
+  function uploadBinaryChunkWithProgress(url, blob, onChunkProgress, signal) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("PUT", url);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("X-CSRF-Token", csrfToken);
+      xhr.setRequestHeader("Content-Type", "application/octet-stream");
+      const onAbort = () => xhr.abort();
+      if (signal) {
+        if (signal.aborted) return reject(new Error("Muat naik dibatalkan oleh pentadbir."));
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && typeof onChunkProgress === "function") {
+          onChunkProgress(ev.loaded, ev.total);
+        }
+      };
+      xhr.onload = () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        const parsed = (() => { try { return JSON.parse(xhr.responseText || "{}"); } catch { return {}; } })();
+        if (xhr.status >= 200 && xhr.status < 300) resolve(parsed);
+        else reject(new Error(parsed.message || parsed.error || `Part upload HTTP ${xhr.status}`));
+      };
+      xhr.onabort = () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        reject(new Error("Muat naik dibatalkan oleh pentadbir."));
+      };
+      xhr.onerror = () => {
+        if (signal) signal.removeEventListener("abort", onAbort);
+        reject(new Error("Ralat rangkaian semasa memuat naik bahagian fail."));
+      };
+      xhr.send(blob);
+    });
+  }
+
+  /**
+   * Smart Package Uploader:
+   * - Files <= 8 MB: single-shot POST with SHA-256 verification.
+   * - Files > 8 MB (e.g. 56 MB STiM & 75 MB STiM Helper .exe installers):
+   *   Streams 8 MB chunks via native Cloudflare R2 Multipart Upload with retry,
+   *   byte-accurate progress, abort cleanup, and server-side R2 DigestStream SHA-256 verification.
+   */
+  async function uploadPackageSmart({
+    releaseId,
+    productId,
+    os,
+    arch,
+    label,
+    file,
+    replace = false,
+    expectedSha256 = null,
+    onProgress,
+    onStatus,
+    signal
+  }) {
+    if (!file) throw new Error("Tiada fail dipilih.");
+    if (file.size > DEFAULT_MAX_UPLOAD_BYTES) {
+      throw new Error(`Saiz fail (${formatBytes(file.size)}) melebihi had maksimum 500 MB.`);
+    }
+
+    let sha = expectedSha256;
+    if (!sha && file.size <= 180 * 1024 * 1024) {
+      if (typeof onStatus === "function") onStatus(`Menghitung checksum SHA-256 bagi ${file.name}...`);
+      sha = await computeFileSha256(file);
+    }
+    if (signal?.aborted) throw new Error("Muat naik dibatalkan oleh pentadbir.");
+
+    // Small files: direct single-shot POST
+    if (file.size <= MULTIPART_THRESHOLD_BYTES) {
+      if (typeof onStatus === "function") onStatus(`Memuat naik ${file.name} (${formatBytes(file.size)})...`);
+      const fd = new FormData();
+      fd.append("product_id", productId);
+      fd.append("os", os);
+      fd.append("arch", arch);
+      if (label) fd.append("package_label", label);
+      if (replace) fd.append("replace", "true");
+      if (sha) fd.append("expected_sha256", sha);
+      fd.append("file", file);
+      return uploadFileWithProgress(
+        `${API_BASE}/api/v1/admin/releases/${encodeURIComponent(releaseId)}/artefacts`,
+        fd,
+        (pct, loaded, total) => {
+          if (typeof onProgress === "function") onProgress(pct, loaded, total);
+        },
+        signal
+      );
+    }
+
+    // Large installers (> 8 MB): Chunked Cloudflare R2 Multipart Upload
+    if (typeof onStatus === "function") {
+      onStatus(`Memulakan sesi muat naik R2 Multipart bagi ${file.name} (${formatBytes(file.size)})...`);
+    }
+    const init = await api(`/api/v1/admin/releases/${encodeURIComponent(releaseId)}/artefacts/multipart/init`, {
+      method: "POST",
+      body: JSON.stringify({
+        product_id: productId,
+        os,
+        arch,
+        package_label: label || "",
+        filename: file.name,
+        file_size: file.size,
+        content_type: file.type || "application/octet-stream",
+        expected_sha256: sha || null,
+        replace: Boolean(replace)
+      })
+    });
+
+    const uploadId = init.upload_id;
+    const chunkSize = Number(init.chunk_size || MULTIPART_THRESHOLD_BYTES);
+    const totalParts = Math.ceil(file.size / chunkSize);
+    const uploadedParts = [];
+    const startedAt = Date.now();
+
+    try {
+      for (let partNum = 1; partNum <= totalParts; partNum++) {
+        if (signal?.aborted) throw new Error("Muat naik dibatalkan oleh pentadbir.");
+        const start = (partNum - 1) * chunkSize;
+        const end = Math.min(file.size, start + chunkSize);
+        const blob = file.slice(start, end);
+        const partUrl = `${API_BASE}/api/v1/admin/releases/${encodeURIComponent(releaseId)}/artefacts/multipart/${encodeURIComponent(uploadId)}/part/${partNum}`;
+
+        let partRes = null;
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          if (signal?.aborted) throw new Error("Muat naik dibatalkan oleh pentadbir.");
+          try {
+            partRes = await uploadBinaryChunkWithProgress(
+              partUrl,
+              blob,
+              (loadedInPart) => {
+                const totalLoaded = Math.min(file.size, start + loadedInPart);
+                const pct = Math.min(98, Math.round((totalLoaded / file.size) * 98));
+                const elapsedSec = Math.max(0.2, (Date.now() - startedAt) / 1000);
+                const speedBps = totalLoaded / elapsedSec;
+                if (typeof onProgress === "function") onProgress(pct, totalLoaded, file.size);
+                if (typeof onStatus === "function") {
+                  onStatus(
+                    `Memuat naik ${file.name} — Bahagian ${partNum}/${totalParts} (${formatBytes(totalLoaded)} / ${formatBytes(file.size)} · ${pct}% · ${formatBytes(speedBps)}/s)`
+                  );
+                }
+              },
+              signal
+            );
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (signal?.aborted || attempt >= 3) throw err;
+            if (typeof onStatus === "function") {
+              onStatus(`Bahagian ${partNum}/${totalParts} terganggu — cuba semula (${attempt}/3)...`);
+            }
+            await new Promise((r) => setTimeout(r, 800 * attempt));
+          }
+        }
+        if (!partRes) throw lastErr || new Error(`Bahagian ${partNum} gagal dimuat naik.`);
+        uploadedParts.push({ partNumber: partRes.part_number, etag: partRes.etag });
+      }
+
+      if (typeof onProgress === "function") onProgress(99, file.size, file.size);
+      if (typeof onStatus === "function") {
+        onStatus(`Menggabungkan ${totalParts} bahagian di Cloudflare R2 & mengesahkan SHA-256 pelayan...`);
+      }
+
+      const completed = await api(
+        `/api/v1/admin/releases/${encodeURIComponent(releaseId)}/artefacts/multipart/${encodeURIComponent(uploadId)}/complete`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            parts: uploadedParts,
+            expected_sha256: sha || null
+          })
+        }
+      );
+      if (typeof onProgress === "function") onProgress(100, file.size, file.size);
+      return completed;
+    } catch (err) {
+      // Cleanly abort R2 multipart upload so no orphan parts remain
+      await api(
+        `/api/v1/admin/releases/${encodeURIComponent(releaseId)}/artefacts/multipart/${encodeURIComponent(uploadId)}`,
+        { method: "DELETE" }
+      ).catch(() => {});
+      throw err;
+    }
   }
 
   async function checkSession() {
@@ -722,7 +932,10 @@
           </div>
           <div id="package-rows-container"></div>
           <div class="upload-progress-bar" id="upload-progress"><div class="upload-progress-bar__fill" id="upload-progress-fill"></div></div>
-          <div id="upload-status-text" style="font-size:0.78rem;color:var(--color-text-muted);margin-top:0.35rem;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-top:0.35rem;flex-wrap:wrap;">
+            <div id="upload-status-text" style="font-size:0.78rem;color:var(--color-text-muted);"></div>
+            <button type="button" id="cancel-upload-btn" class="btn btn--glass btn--sm" style="display:none;">Batal Muat Naik</button>
+          </div>
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
@@ -742,6 +955,11 @@
     const compatEl = document.getElementById("rel-compat");
     const bannerEl = document.getElementById("product-config-banner");
     const pkgContainer = document.getElementById("package-rows-container");
+    const cancelUploadBtn = document.getElementById("cancel-upload-btn");
+
+    // Tracks a draft created in this form session if upload fails mid-way so retry resumes cleanly
+    let activeDraftContext = null;
+    let activeAbortController = null;
 
     function getSelectedProduct() {
       return products.find((p) => p.id === prodSel.value) || products[0];
@@ -771,14 +989,42 @@
             <input type="text" class="form-control pkg-label" placeholder="cth: Windows 64-bit / macOS Apple Silicon" />
           </div>
           <div>
-            <label class="form-label" style="font-size:0.75rem;">Fail Pemasang</label>
+            <label class="form-label" style="font-size:0.75rem;">Fail Pemasang (Maks 500 MB · Multipart R2)</label>
             <input type="file" class="form-control pkg-file" accept="${esc(acceptAttr)}" />
           </div>
         </div>
+        <div class="pkg-file-meta" style="font-size:0.76rem;color:var(--color-text-muted);margin-top:0.45rem;display:none;"></div>
         <div style="text-align:right;margin-top:0.45rem;">
           <button type="button" class="btn btn--glass btn--sm pkg-remove-btn">Buang Baris</button>
         </div>
       `;
+      const fileInp = row.querySelector(".pkg-file");
+      const metaEl = row.querySelector(".pkg-file-meta");
+      fileInp.addEventListener("change", async () => {
+        const f = fileInp.files?.[0];
+        row.dataset.sha256 = "";
+        if (!f) {
+          metaEl.style.display = "none";
+          metaEl.innerHTML = "";
+          return;
+        }
+        const modeLabel = f.size > MULTIPART_THRESHOLD_BYTES ? "Cloudflare R2 Multipart (8 MB/bahagian)" : "Muat Naik Terus";
+        const sizeWarn = f.size > DEFAULT_MAX_UPLOAD_BYTES ? `<span style="color:#FCA5A5;"> · MELEBIHI HAD 500 MB!</span>` : "";
+        metaEl.style.display = "block";
+        metaEl.innerHTML = `<strong>${esc(f.name)}</strong> · ${formatBytes(f.size)} · <span>${modeLabel}</span>${sizeWarn}<br/><span class="pkg-sha-preview">Menghitung SHA-256 tempatan...</span>`;
+        try {
+          const sha = await computeFileSha256(f);
+          if (fileInp.files?.[0] !== f) return;
+          if (sha) {
+            row.dataset.sha256 = sha;
+            metaEl.querySelector(".pkg-sha-preview").innerHTML = `SHA-256: <code style="color:var(--color-secondary);word-break:break-all;">${esc(sha)}</code>`;
+          } else {
+            metaEl.querySelector(".pkg-sha-preview").textContent = "SHA-256 akan dihitung secara strim di Cloudflare R2 selepas muat naik.";
+          }
+        } catch (_) {
+          metaEl.querySelector(".pkg-sha-preview").textContent = "SHA-256 akan disahkan di pelayan R2.";
+        }
+      });
       row.querySelector(".pkg-remove-btn").addEventListener("click", () => {
         if (pkgContainer.children.length > 1) row.remove();
       });
@@ -853,61 +1099,96 @@
       fb.classList.remove("is-visible", "form-feedback--error", "form-feedback--success");
 
       const p = getSelectedProduct();
+      const versionStr = document.getElementById("rel-version").value.trim();
       const pkgRows = Array.from(pkgContainer.querySelectorAll(".artefact-row-card"))
         .map((r) => ({
           os: r.querySelector(".pkg-os").value,
           arch: r.querySelector(".pkg-arch").value,
           label: r.querySelector(".pkg-label").value.trim(),
+          sha256: r.dataset.sha256 || null,
           file: r.querySelector(".pkg-file").files[0] || null
         }))
         .filter((x) => x.file);
 
-      const executeCreate = async () => {
-        try {
-          const created = await api("/api/v1/admin/releases", {
-            method: "POST",
-            body: JSON.stringify({
-              product_id: p.id,
-              version: document.getElementById("rel-version").value.trim(),
-              title: document.getElementById("rel-title").value.trim(),
-              channel: chSel.value,
-              os: osSel.value,
-              arch: archSel.value,
-              classification: document.getElementById("rel-class").value,
-              min_compatible_version: minEl.value.trim() || null,
-              release_date: document.getElementById("rel-date").value,
-              summary_ms: document.getElementById("rel-summary-ms").value.trim(),
-              summary_en: document.getElementById("rel-summary-en").value.trim(),
-              new_features: lines("rel-features"),
-              new_features_en: lines("rel-features-en"),
-              improvements: lines("rel-improvements"),
-              improvements_en: lines("rel-improvements-en"),
-              bug_fixes: lines("rel-fixes"),
-              bug_fixes_en: lines("rel-fixes-en"),
-              security_updates: lines("rel-security"),
-              known_issues: lines("rel-known"),
-              compatibility_notes: compatEl.value.trim()
-            })
-          });
+      if (submitMode === "publish" && pkgRows.length === 0 && !activeDraftContext) {
+        fb.textContent = "Sila pilih sekurang-kurangnya satu fail pemasang sebelum menerbitkan keluaran.";
+        fb.classList.add("is-visible", "form-feedback--error");
+        return;
+      }
 
+      const submitButtons = Array.from(form.querySelectorAll('button[type="submit"]'));
+
+      const executeCreate = async () => {
+        activeAbortController = new AbortController();
+        submitButtons.forEach((b) => { b.disabled = true; });
+        if (cancelUploadBtn) {
+          cancelUploadBtn.style.display = pkgRows.length ? "inline-flex" : "none";
+          cancelUploadBtn.onclick = () => activeAbortController?.abort();
+        }
+        try {
+          const draftKey = `${p.id}|${versionStr}|${osSel.value}|${archSel.value}|${chSel.value}`;
+          let created = null;
+          if (activeDraftContext && activeDraftContext.key === draftKey) {
+            created = { id: activeDraftContext.id, version: versionStr };
+          } else {
+            created = await api("/api/v1/admin/releases", {
+              method: "POST",
+              body: JSON.stringify({
+                product_id: p.id,
+                version: versionStr,
+                title: document.getElementById("rel-title").value.trim(),
+                channel: chSel.value,
+                os: osSel.value,
+                arch: archSel.value,
+                classification: document.getElementById("rel-class").value,
+                min_compatible_version: minEl.value.trim() || null,
+                release_date: document.getElementById("rel-date").value,
+                summary_ms: document.getElementById("rel-summary-ms").value.trim(),
+                summary_en: document.getElementById("rel-summary-en").value.trim(),
+                new_features: lines("rel-features"),
+                new_features_en: lines("rel-features-en"),
+                improvements: lines("rel-improvements"),
+                improvements_en: lines("rel-improvements-en"),
+                bug_fixes: lines("rel-fixes"),
+                bug_fixes_en: lines("rel-fixes-en"),
+                security_updates: lines("rel-security"),
+                known_issues: lines("rel-known"),
+                compatibility_notes: compatEl.value.trim()
+              })
+            });
+            activeDraftContext = { key: draftKey, id: created.id };
+          }
+
+          const uploadedArtefacts = [];
           if (pkgRows.length) {
             const progWrap = document.getElementById("upload-progress");
             const progFill = document.getElementById("upload-progress-fill");
             progWrap.style.display = "block";
             for (let i = 0; i < pkgRows.length; i++) {
               const item = pkgRows[i];
-              statusText.textContent = `Memuat naik (${i + 1}/${pkgRows.length}): ${item.file.name} [${item.os}/${item.arch}]...`;
-              const fd = new FormData();
-              fd.append("product_id", p.id);
-              fd.append("os", item.os);
-              fd.append("arch", item.arch);
-              if (item.label) fd.append("package_label", item.label);
-              fd.append("file", item.file);
-              await uploadFileWithProgress(`${API_BASE}/api/v1/admin/releases/${created.id}/artefacts`, fd, (pct) => {
-                progFill.style.width = `${pct}%`;
+              const upRes = await uploadPackageSmart({
+                releaseId: created.id,
+                productId: p.id,
+                os: item.os,
+                arch: item.arch,
+                label: item.label,
+                file: item.file,
+                replace: true,
+                expectedSha256: item.sha256,
+                signal: activeAbortController.signal,
+                onStatus: (msg) => {
+                  statusText.textContent = `[Pakej ${i + 1}/${pkgRows.length}] ${msg}`;
+                },
+                onProgress: (pct) => {
+                  progFill.style.width = `${pct}%`;
+                }
               });
+              if (upRes?.artefact) uploadedArtefacts.push(upRes.artefact);
             }
-            statusText.textContent = `${pkgRows.length} pakej selesai dimuat naik dengan pengesahan SHA-256.`;
+            const shaSummary = uploadedArtefacts
+              .map((a) => `${a.filename} (SHA-256: ${a.sha256.slice(0, 16)}...)`)
+              .join(", ");
+            statusText.textContent = `${pkgRows.length} pakej selesai dimuat naik & disahkan di R2: ${shaSummary}`;
           }
 
           if (submitMode === "publish") {
@@ -915,15 +1196,20 @@
               method: "POST",
               body: JSON.stringify({ action: "publish", product_id: p.id })
             });
-            fb.innerHTML = `<strong>Berjaya!</strong> ${esc(p.name)} v${esc(created.version)} telah dimuat naik (${pkgRows.length} pakej) dan diterbitkan.`;
+            fb.innerHTML = `<strong>Berjaya Diterbitkan!</strong> ${esc(p.name)} v${esc(created.version)} telah dimuat naik (${pkgRows.length} pakej disahkan SHA-256 di Cloudflare R2) dan tersedia di Pusat Kemas Kini &amp; Update API.`;
           } else {
-            fb.innerHTML = `<strong>Draf disimpan!</strong> ${esc(p.name)} v${esc(created.version)} sedia disemak di Release Management.`;
+            fb.innerHTML = `<strong>Draf Disimpan!</strong> ${esc(p.name)} v${esc(created.version)} sedia disemak atau diganti failnya di Release Management.`;
           }
+          activeDraftContext = null;
           fb.classList.add("is-visible", "form-feedback--success");
           await refreshProductsCache();
         } catch (err) {
-          fb.textContent = err.message;
+          fb.textContent = err.message + (activeDraftContext ? " (Draf dikekalkan — anda boleh terus cuba muat naik semula tanpa ralat duplikat.)" : "");
           fb.classList.add("is-visible", "form-feedback--error");
+        } finally {
+          activeAbortController = null;
+          submitButtons.forEach((b) => { b.disabled = false; });
+          if (cancelUploadBtn) cancelUploadBtn.style.display = "none";
         }
       };
 
@@ -989,7 +1275,12 @@
                       <td style="font-size:0.78rem;">
                         ${
                           r.artefacts && r.artefacts.length
-                            ? r.artefacts.map((a) => `<div><strong>${esc(a.os)}/${esc(a.arch)}</strong>: ${esc(a.filename)} (${formatBytes(a.file_size)})</div>`).join("")
+                            ? r.artefacts.map((a) => `
+                                <div style="margin-bottom:0.35rem;">
+                                  <strong>${esc(a.os)}/${esc(a.arch)}</strong>: ${esc(a.filename)} (${formatBytes(a.file_size)})
+                                  ${a.sha256 ? `<br/><code style="font-size:0.68rem;color:var(--color-text-muted);" title="${esc(a.sha256)}">SHA-256: ${esc(a.sha256.slice(0, 16))}…</code>` : ""}
+                                  ${(r.status === "draft" || r.status === "ready") ? `<button type="button" class="btn btn--glass btn--sm" style="margin-left:0.35rem;padding:0.15rem 0.45rem;font-size:0.7rem;" data-rel-action="replace-pkg" data-id="${esc(r.id)}" data-pkg-os="${esc(a.os)}" data-pkg-arch="${esc(a.arch)}">Ganti Fail</button>` : ""}
+                                </div>`).join("")
                             : `<span style="color:#FCD34D;">Tiada fail</span>`
                         }
                       </td>
@@ -1001,6 +1292,7 @@
                           <button type="button" class="btn btn--glass btn--sm" data-rel-action="add-pkg" data-id="${esc(r.id)}">+ Pakej</button>
                           ${r.status === "draft" || r.status === "ready" ? `<button type="button" class="btn btn--mint btn--sm" data-rel-action="publish" data-id="${esc(r.id)}">Terbit</button>` : ""}
                           ${r.status === "published" ? `<button type="button" class="btn btn--outline btn--sm" data-rel-action="rollback" data-id="${esc(r.id)}">Rollback</button>` : ""}
+                          ${r.status === "published" ? `<button type="button" class="btn btn--glass btn--sm" data-rel-action="unpublish" data-id="${esc(r.id)}">Nyah-Terbit</button>` : ""}
                           ${r.status === "published" ? `<button type="button" class="btn btn--glass btn--sm" data-rel-action="archive" data-id="${esc(r.id)}">Arkib</button>` : ""}
                           ${r.status === "published" ? `<button type="button" class="btn btn--glass btn--sm" data-rel-action="withdraw" data-id="${esc(r.id)}">Tarik Balik</button>` : ""}
                           ${r.status === "withdrawn" || r.status === "archived" ? `<button type="button" class="btn btn--mint btn--sm" data-rel-action="restore" data-id="${esc(r.id)}">Pulih</button>` : ""}
@@ -1029,13 +1321,27 @@
         if (!rel) return;
 
         if (action === "edit") return openEditReleaseModal(rel, renderReleases);
-        if (action === "add-pkg") return openAddPackageModal(rel, renderReleases);
+        if (action === "add-pkg") return openAddPackageModal(rel, renderReleases, { replace: false });
+        if (action === "replace-pkg") {
+          return openAddPackageModal(rel, renderReleases, {
+            replace: true,
+            presetOs: btn.getAttribute("data-pkg-os") || rel.os,
+            presetArch: btn.getAttribute("data-pkg-arch") || rel.arch
+          });
+        }
 
-        if (action === "publish" || action === "archive" || action === "restore") {
-          const labels = { publish: "Terbitkan", archive: "Arkibkan", restore: "Pulihkan sebagai Disyorkan" };
+        if (action === "publish" || action === "unpublish" || action === "archive" || action === "restore") {
+          const labels = {
+            publish: "Terbitkan",
+            unpublish: "Nyah-Terbit (Kembali ke Draf)",
+            archive: "Arkibkan",
+            restore: "Pulihkan sebagai Disyorkan"
+          };
           showConfirmModal({
             title: `${labels[action]} ${rel.product_name} v${rel.version}?`,
-            bodyHtml: `Tindakan ini hanya menjejaskan produk <strong>${esc(rel.product_name)}</strong> (${esc(rel.os)}/${esc(rel.arch)}/${esc(rel.channel)}).`,
+            bodyHtml: action === "unpublish"
+              ? `Keluaran <strong>${esc(rel.product_name)} v${esc(rel.version)}</strong> akan disembunyikan daripada portal awam &amp; Update API (kembali ke status draf). Fail pemasang di R2 kekal selamat dan tidak dipadam.`
+              : `Tindakan ini hanya menjejaskan produk <strong>${esc(rel.product_name)}</strong> (${esc(rel.os)}/${esc(rel.arch)}/${esc(rel.channel)}).`,
             onConfirm: async () => {
               await api(`/api/v1/admin/releases/${rel.id}/status`, {
                 method: "POST",
@@ -1112,43 +1418,59 @@
     });
   }
 
-  function openAddPackageModal(rel, onDone) {
+  function openAddPackageModal(rel, onDone, opts = {}) {
+    const isReplace = Boolean(opts.replace);
     const prod = cachedProducts.find((p) => p.id === rel.product_id) || { supported_os: ["windows", "macos"], supported_arch: ["x64", "arm64", "universal"], allowed_package_types: ["exe", "msi", "dmg", "pkg", "zip"] };
+    const selOs = opts.presetOs || rel.os || prod.supported_os[0];
+    const selArch = opts.presetArch || rel.arch || prod.supported_arch[0];
     showConfirmModal({
-      title: `Tambah Pakej Platform — ${rel.product_name} v${rel.version}`,
-      okLabel: "Muat Naik Pakej",
-      bodyHtml: `<p style="font-size:0.84rem;">Muat naik pemasang khusus platform (cth: macOS Intel / Apple Silicon atau Windows x64) di bawah versi <strong>v${esc(rel.version)}</strong>. Pakej sedia ada tidak akan ditimpa.</p>`,
+      title: isReplace
+        ? `Ganti Fail Draf — ${rel.product_name} v${rel.version} (${selOs}/${selArch})`
+        : `Tambah Pakej Platform — ${rel.product_name} v${rel.version}`,
+      okLabel: isReplace ? "Muat Naik & Ganti Fail" : "Muat Naik Pakej",
+      bodyHtml: isReplace
+        ? `<p style="font-size:0.84rem;">Fail lama bagi draf <strong>v${esc(rel.version)}</strong> (${esc(selOs)}/${esc(selArch)}) akan digantikan dengan fail baharu melalui muat naik R2 Multipart berserta pengesahan SHA-256.</p>`
+        : `<p style="font-size:0.84rem;">Muat naik pemasang khusus platform (cth: Windows x64 atau macOS Apple Silicon) di bawah versi <strong>v${esc(rel.version)}</strong>. Fail &gt; 8 MB akan distrim secara automatik melalui Cloudflare R2 Multipart.</p>`,
       extraHtml: `
         <div class="admin-form-grid">
           <div class="form-group">
             <label class="form-label">OS</label>
-            <select id="ap-os" class="form-control">${prod.supported_os.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("")}</select>
+            <select id="ap-os" class="form-control" ${isReplace ? "disabled" : ""}>${prod.supported_os.map((o) => `<option value="${esc(o)}" ${o === selOs ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
           </div>
           <div class="form-group">
             <label class="form-label">Arkitektur CPU</label>
-            <select id="ap-arch" class="form-control">${prod.supported_arch.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join("")}</select>
+            <select id="ap-arch" class="form-control" ${isReplace ? "disabled" : ""}>${prod.supported_arch.map((a) => `<option value="${esc(a)}" ${a === selArch ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Label Pakej (cth: macOS Apple Silicon)</label>
+          <label class="form-label">Label Pakej (cth: Windows 64-bit / macOS Apple Silicon)</label>
           <input type="text" id="ap-label" class="form-control" />
         </div>
         <div class="form-group">
-          <label class="form-label">Fail Pemasang</label>
+          <label class="form-label">Fail Pemasang (Maks 500 MB)</label>
           <input type="file" id="ap-file" class="form-control" accept="${esc(prod.allowed_package_types.map((t) => "." + t).join(","))}" />
         </div>
+        <div class="upload-progress-bar" id="ap-progress"><div class="upload-progress-bar__fill" id="ap-progress-fill"></div></div>
+        <div id="ap-status-text" style="font-size:0.78rem;color:var(--color-text-muted);margin-top:0.35rem;"></div>
       `,
       onConfirm: async () => {
         const file = document.getElementById("ap-file").files[0];
         if (!file) throw new Error("Sila pilih fail pemasang dahulu.");
-        const fd = new FormData();
-        fd.append("product_id", rel.product_id);
-        fd.append("os", document.getElementById("ap-os").value);
-        fd.append("arch", document.getElementById("ap-arch").value);
-        const lbl = document.getElementById("ap-label").value.trim();
-        if (lbl) fd.append("package_label", lbl);
-        fd.append("file", file);
-        await uploadFileWithProgress(`${API_BASE}/api/v1/admin/releases/${rel.id}/artefacts`, fd);
+        const progWrap = document.getElementById("ap-progress");
+        const progFill = document.getElementById("ap-progress-fill");
+        const statusEl = document.getElementById("ap-status-text");
+        if (progWrap) progWrap.style.display = "block";
+        await uploadPackageSmart({
+          releaseId: rel.id,
+          productId: rel.product_id,
+          os: document.getElementById("ap-os").value,
+          arch: document.getElementById("ap-arch").value,
+          label: document.getElementById("ap-label").value.trim(),
+          file,
+          replace: isReplace,
+          onStatus: (msg) => { if (statusEl) statusEl.textContent = msg; },
+          onProgress: (pct) => { if (progFill) progFill.style.width = `${pct}%`; }
+        });
         onDone();
       }
     });
@@ -1312,45 +1634,137 @@
   }
 
   // =========================================================================
-  // 7. STORAGE MANAGEMENT (Per-Product Breakdown)
+  // 7. STORAGE MANAGEMENT (Per-Product Breakdown + Live Cloudflare R2 Health)
   // =========================================================================
   async function renderStorage() {
     const qs = filters.storageProduct ? `?product_id=${encodeURIComponent(filters.storageProduct)}` : "";
     const d = await api(`/api/v1/admin/storage${qs}`);
+    const r2 = d.r2_health || {};
+    const orphans = d.orphans || [];
 
     mainEl.innerHTML = `
       <div class="admin-header-bar">
-        <h2 style="font-size:1.5rem;">Storage Management</h2>
-        <select id="st-product" class="form-control" style="width:auto;min-width:180px;">${productFilterOptions(filters.storageProduct)}</select>
+        <div>
+          <h2 style="font-size:1.5rem;">Storage Management</h2>
+          <p style="font-size:0.84rem;color:var(--color-text-muted);">Pengesahan sambungan langsung Cloudflare R2, had muat naik Multipart dan integriti fail keluaran.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
+          <select id="st-product" class="form-control" style="width:auto;min-width:180px;">${productFilterOptions(filters.storageProduct)}</select>
+          <button type="button" id="st-test-r2-btn" class="btn btn--mint btn--sm">Uji Sambungan R2</button>
+          <button type="button" id="st-refresh-btn" class="btn btn--glass btn--sm">Muat Semula</button>
+        </div>
       </div>
+
+      <div class="admin-panel admin-panel--highlight">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+          <div>
+            <strong style="font-size:1rem;">${esc(r2.provider || "Cloudflare R2")} — Bucket <code>${esc(r2.bucket || "cjr-software-releases")}</code></strong>
+            <div style="font-size:0.82rem;color:var(--color-text-muted);margin-top:0.25rem;">
+              Mod Muat Naik: <strong>R2 Multipart (${formatBytes(r2.chunk_size_bytes || MULTIPART_THRESHOLD_BYTES)}/bahagian)</strong> ·
+              Had Maksimum: <strong>${formatBytes(r2.max_upload_bytes || DEFAULT_MAX_UPLOAD_BYTES)}</strong> ·
+              Objek Sebenar di R2: <strong>${r2.total_r2_objects ?? 0}</strong> (${formatBytes(r2.total_r2_bytes || 0)})
+            </div>
+          </div>
+          <span class="status-pill ${r2.connected ? "status-pill--published" : "status-pill--withdrawn"}">
+            ${r2.connected ? "R2 Disahkan Aktif" : "R2 Tidak Tersambung"}
+          </span>
+        </div>
+        ${r2.error ? `<p style="color:#FCA5A5;font-size:0.82rem;margin-top:0.5rem;">Ralat R2: ${esc(r2.error)}</p>` : ""}
+        ${r2.missing_in_r2_count > 0 ? `<p style="color:#FCD34D;font-size:0.82rem;margin-top:0.5rem;">Amaran: ${r2.missing_in_r2_count} rekod D1 tidak ditemui di bucket R2!</p>` : ""}
+        <div id="st-test-r2-result" style="font-size:0.82rem;margin-top:0.5rem;"></div>
+      </div>
+
       <div class="admin-stats">
-        <div class="admin-stat"><span>Jumlah Pakej</span><strong>${d.total_packages}</strong></div>
+        <div class="admin-stat"><span>Jumlah Pakej (D1)</span><strong>${d.total_packages}</strong><small>${r2.missing_in_r2_count ? `${r2.missing_in_r2_count} hilang di R2` : "Semua disahkan di R2"}</small></div>
         <div class="admin-stat"><span>Jumlah Storan</span><strong>${formatBytes(d.total_bytes)}</strong><small>Had percuma R2: 10 GB</small></div>
+        <div class="admin-stat"><span>Fail Yatim R2</span><strong>${orphans.length}</strong><small>Objek tanpa rekod keluaran</small></div>
         ${(d.by_product || []).map((bp) => `<div class="admin-stat"><span>${esc(bp.product_name)}</span><strong>${formatBytes(bp.bytes)}</strong><small>${bp.packages} pakej</small></div>`).join("")}
       </div>
+
       <div class="admin-panel">
         <table class="admin-table">
-          <thead><tr><th>Produk</th><th>Fail &amp; Laluan</th><th>Versi / Platform</th><th>Saiz</th><th>Status</th><th>Tindakan</th></tr></thead>
+          <thead><tr><th>Produk</th><th>Fail &amp; Laluan</th><th>Versi / Platform</th><th>Saiz</th><th>Pengesahan R2</th><th>Status</th><th>Tindakan</th></tr></thead>
           <tbody>
             ${
               d.packages && d.packages.length
                 ? d.packages.map((p) => `
                   <tr>
                     <td><span class="product-tag">${esc(p.product_name || p.product_id)}</span></td>
-                    <td><strong>${esc(p.filename)}</strong><br/><code style="font-size:0.7rem;color:var(--color-text-muted);">${esc(p.storage_key)}</code></td>
+                    <td>
+                      <strong>${esc(p.filename)}</strong><br/>
+                      <code style="font-size:0.7rem;color:var(--color-text-muted);">${esc(p.storage_key)}</code>
+                      ${p.sha256 ? `<br/><code style="font-size:0.68rem;color:var(--color-text-muted);" title="${esc(p.sha256)}">SHA-256: ${esc(p.sha256.slice(0, 16))}…</code>` : ""}
+                    </td>
                     <td>v${esc(p.version)} (${esc(p.os)}/${esc(p.arch)})</td>
                     <td>${formatBytes(p.file_size)}</td>
+                    <td>
+                      ${
+                        p.r2_verified === true
+                          ? `<span class="status-pill status-pill--published">Disahkan R2</span>`
+                          : p.r2_verified === false
+                          ? `<span class="status-pill status-pill--withdrawn">Hilang di R2</span>`
+                          : `<span class="status-pill status-pill--archived">Tidak Disemak</span>`
+                      }
+                    </td>
                     <td><span class="status-pill status-pill--${esc(p.release_status)}">${esc(p.release_status)}</span></td>
                     <td>${p.release_status !== "published" ? `<button type="button" class="btn btn--glass btn--sm" data-del-file="${esc(p.id)}" data-del-prod="${esc(p.product_id)}" data-del-name="${esc(p.filename)}">Padam</button>` : `<span style="color:var(--color-text-muted);font-size:0.78rem;">Dilindungi</span>`}</td>
                   </tr>`).join("")
-                : `<tr><td colspan="6" style="color:var(--color-text-muted);">Tiada pakej di storan.</td></tr>`
+                : `<tr><td colspan="7" style="color:var(--color-text-muted);">Tiada pakej di storan.</td></tr>`
             }
           </tbody>
         </table>
       </div>
+
+      ${
+        orphans.length > 0
+          ? `<div class="admin-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.75rem;">
+                <div>
+                  <h3 style="font-size:1.05rem;">Fail Yatim Dikesan di Cloudflare R2 (${orphans.length})</h3>
+                  <p style="font-size:0.8rem;color:var(--color-text-muted);">Objek ini wujud di bucket R2 di bawah laluan <code>/releases/</code> tetapi tidak dipautkan kepada mana-mana keluaran dalam D1.</p>
+                </div>
+                <button type="button" id="st-cleanup-orphans-btn" class="btn btn--outline btn--sm">Bersihkan Fail Yatim</button>
+              </div>
+              <table class="admin-table">
+                <thead><tr><th>Kunci Objek R2</th><th>Saiz</th><th>Dimuat Naik</th></tr></thead>
+                <tbody>
+                  ${orphans.map((o) => `<tr><td><code style="font-size:0.74rem;">${esc(o.key)}</code></td><td>${formatBytes(o.size)}</td><td>${esc(o.uploaded)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>`
+          : ""
+      }
     `;
 
     document.getElementById("st-product")?.addEventListener("change", (e) => { filters.storageProduct = e.target.value; renderStorage(); });
+    document.getElementById("st-refresh-btn")?.addEventListener("click", renderStorage);
+    document.getElementById("st-test-r2-btn")?.addEventListener("click", async () => {
+      const btn = document.getElementById("st-test-r2-btn");
+      const out = document.getElementById("st-test-r2-result");
+      btn.disabled = true;
+      out.style.color = "var(--color-text-muted)";
+      out.textContent = "Menjalankan ujian tulis, baca semula & padam ke Cloudflare R2...";
+      try {
+        const res = await api("/api/v1/admin/storage/test", { method: "POST" });
+        out.style.color = "var(--color-secondary)";
+        out.textContent = `✓ ${res.message}`;
+      } catch (err) {
+        out.style.color = "#FCA5A5";
+        out.textContent = `✗ ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById("st-cleanup-orphans-btn")?.addEventListener("click", () => {
+      showConfirmModal({
+        title: `Bersihkan ${orphans.length} Fail Yatim R2?`,
+        bodyHtml: `Tindakan ini hanya memadam objek yatim di bawah <code>/releases/</code> yang tidak dirujuk oleh mana-mana keluaran D1. Keluaran diterbitkan, logo produk dan fail SAM tidak akan disentuh.`,
+        onConfirm: async () => {
+          await api("/api/v1/admin/storage/cleanup-orphans", { method: "POST" });
+          renderStorage();
+        }
+      });
+    });
     mainEl.querySelectorAll("[data-del-file]").forEach((b) => {
       b.addEventListener("click", () => {
         const id = b.getAttribute("data-del-file");

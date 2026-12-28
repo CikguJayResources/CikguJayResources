@@ -12,11 +12,14 @@
 - **Database:** Cloudflare D1 (`cjr-update-centre`):
   - `worker/migrations/0001_initial_schema.sql` (Core 10 tables + `stim-helper` seed)
   - `worker/migrations/0002_multi_product_upgrade.sql` (STiM registration, platform-specific multi-artefact columns, bilingual changelogs, per-product download access policies & `download_access_tokens`).
-- **Object Storage:** Cloudflare R2 (`cjr-software-releases`) with immutable product-isolated paths:
+  - `worker/migrations/0006_multipart_uploads.sql` (Chunked Cloudflare R2 multipart upload sessions supporting large 50–500 MB installers within the 128 MB Cloudflare Workers RAM ceiling).
+- **Object Storage:** Cloudflare R2 (`cjr-software-releases`) with immutable product-isolated paths and chunked 8 MB multipart streaming + server-side `crypto.DigestStream('SHA-256')` integrity verification:
   - `{product_id}/releases/{version}/{os}/{arch}/{channel}/{filename}`
   - Example: `stim/releases/2.0.1/windows/x64/stable/STiM-Setup-2.0.1.exe`
   - Example: `stim/releases/2.0.1/macos/arm64/stable/STiM-2.0.1-arm64.dmg`
-  - Example: `stim-helper/releases/1.3.0/windows/x64/stable/STiM-Helper-1.3.0.exe`
+  - Example: `stim-helper/releases/2.8.0/windows/x64/stable/STiMHelper_Setup_v2.8.0.exe`
+  - Live R2 connectivity & D1-vs-R2 reconciliation are built directly into **Admin → Storage Management** (`GET /api/v1/admin/storage` & `POST /api/v1/admin/storage/test`).
+  - Public portal aliases: `/updates/` (canonical hub), `/downloads/` (redirects to `/updates/`), `/stim-helper/` (STiM Helper downloads), and `/pages/products.html#kemas-kini-stim` (STiM downloads).
 
 ---
 

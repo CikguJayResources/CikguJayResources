@@ -58,6 +58,41 @@ export async function sha256Hex(data: ArrayBuffer | Uint8Array | string): Promis
   return toHex(digest);
 }
 
+/**
+ * Compute SHA-256 of an arbitrarily large ReadableStream (e.g. 75 MB - 500 MB R2 object)
+ * in O(1) memory using Cloudflare Workers' native crypto.DigestStream.
+ */
+export async function sha256StreamHex(stream: ReadableStream<Uint8Array>): Promise<string> {
+  const CryptoAny = crypto as unknown as {
+    DigestStream?: new (algorithm: string) => WritableStream<Uint8Array> & { digest: Promise<ArrayBuffer> };
+  };
+  if (typeof CryptoAny.DigestStream === "function") {
+    const digestStream = new CryptoAny.DigestStream("SHA-256");
+    await stream.pipeTo(digestStream);
+    const digest = await digestStream.digest;
+    return toHex(digest);
+  }
+  // Fallback for non-Workers runtimes without DigestStream (small files only)
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const ch of chunks) {
+    merged.set(ch, offset);
+    offset += ch.byteLength;
+  }
+  return sha256Hex(merged);
+}
+
 export function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
