@@ -9,7 +9,6 @@ import {
 import {
   randomToken,
   sha256Hex,
-  sha256StreamHex,
   timingSafeEqual,
   hashPassword,
   verifyPassword,
@@ -18,6 +17,7 @@ import {
   checkRateLimit
 } from "./security";
 import { registerSamRoutes } from "./sam";
+import { registerLicensingRoutes, verifyLicenceDownloadToken } from "./licensing";
 
 export interface Env {
   DB: D1Database;
@@ -27,6 +27,14 @@ export interface Env {
   MAX_UPLOAD_BYTES: string;
   SESSION_SECRET?: string;
   ADMIN_BOOTSTRAP_SECRET?: string;
+  LICENCE_SIGNING_PRIVATE_KEY?: string;
+  LICENCE_SIGNING_PUBLIC_KEY?: string;
+  EMAIL_PROVIDER?: string;
+  EMAIL_WEBHOOK_URL?: string;
+  EMAIL_WEBHOOK_SECRET?: string;
+  EMAIL_API_KEY?: string;
+  EMAIL_FROM?: string;
+  OTP_DEV_ECHO?: string;
 }
 
 interface AdminSessionContext {
@@ -45,36 +53,6 @@ type Variables = {
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 
 const LOGO_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "svg"]);
-const MAX_SINGLE_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB safe cap for single-shot FormData in 128 MB Worker RAM
-const MULTIPART_CHUNK_BYTES = 8 * 1024 * 1024; // 8 MB per chunk (>= 5 MB R2 minimum part size)
-const MAX_MULTIPART_PART_BYTES = 25 * 1024 * 1024; // Hard per-part RAM safety ceiling
-
-async function ensureMultipartUploadsTable(db: D1Database): Promise<void> {
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS multipart_uploads (
-        upload_id TEXT PRIMARY KEY,
-        release_id TEXT NOT NULL REFERENCES releases(id) ON DELETE CASCADE,
-        product_id TEXT NOT NULL REFERENCES software_products(id),
-        r2_upload_id TEXT NOT NULL,
-        storage_key TEXT NOT NULL,
-        filename TEXT NOT NULL,
-        file_ext TEXT NOT NULL,
-        expected_size INTEGER NOT NULL,
-        expected_sha256 TEXT DEFAULT NULL,
-        content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
-        os TEXT NOT NULL,
-        arch TEXT NOT NULL,
-        package_label TEXT NOT NULL DEFAULT '',
-        replace_artefact_id TEXT DEFAULT NULL,
-        created_by TEXT DEFAULT NULL,
-        status TEXT NOT NULL DEFAULT 'uploading' CHECK (status IN ('uploading', 'completed', 'aborted')),
-        created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-      )`
-    )
-    .run();
-}
 
 // ---------------------------------------------------------------------------
 // CORS & Security Headers
@@ -94,16 +72,8 @@ app.use("*", async (c, next) => {
       }
       return allowedOrigin;
     },
-    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: [
-      "Content-Type",
-      "X-CSRF-Token",
-      "Authorization",
-      "X-Download-Token",
-      "X-License-Token",
-      "X-Part-Number",
-      "X-File-SHA256"
-    ],
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "X-CSRF-Token", "Authorization", "X-Download-Token", "X-License-Token", "X-Portal-Token", "X-Licence-Download-Token"],
     credentials: true,
     maxAge: 86400
   });
@@ -292,6 +262,24 @@ async function verifyDownloadAccess(
     c.req.header("X-Download-Token") ||
     c.req.query("token") ||
     "";
+
+  // First check Central Licensing time-limited protected download token (verifies active licence + package entitlement)
+  const releaseIdForCheck = c.req.param("releaseId") || "";
+  const licCheck = await verifyLicenceDownloadToken(c, product.id, releaseIdForCheck);
+  if (licCheck.matched) {
+    if (licCheck.allowed) {
+      return {
+        allowed: true,
+        mode: "licence_token",
+        label: licCheck.email || licCheck.licenceId
+      };
+    }
+    return {
+      allowed: false,
+      code: licCheck.code || "ENTITLEMENT_DENIED",
+      message: licCheck.message || "Pautan muat turun lesen tidak sah atau telah tamat tempoh."
+    };
+  }
 
   if (rawToken.trim()) {
     const tokenHash = await sha256Hex(rawToken.trim());
@@ -662,19 +650,6 @@ async function findLatestPlatformRelease(
     .bind(productId, channel, os, arch, os)
     .first<any>();
 }
-
-// GET /api/updates/:productId/latest & /check — Convenience aliases forwarding to /api/v1/updates/...
-app.get("/api/updates/:productId/latest", (c) => {
-  const url = new URL(c.req.url);
-  url.pathname = `/api/v1/updates/${encodeURIComponent(c.req.param("productId"))}/latest`;
-  return app.fetch(new Request(url.toString(), c.req.raw), c.env, c.executionCtx);
-});
-
-app.get("/api/updates/:productId/check", (c) => {
-  const url = new URL(c.req.url);
-  url.pathname = `/api/v1/updates/${encodeURIComponent(c.req.param("productId"))}/check`;
-  return app.fetch(new Request(url.toString(), c.req.raw), c.env, c.executionCtx);
-});
 
 // GET /api/v1/updates/:productId/latest
 app.get("/api/v1/updates/:productId/latest", async (c) => {
@@ -1951,7 +1926,6 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
   const artOs = String(form?.get("os") || rel.os).trim().toLowerCase();
   const artArch = String(form?.get("arch") || rel.arch).trim().toLowerCase();
   const packageLabel = String(form?.get("package_label") || "").trim();
-  const replaceRequested = String(form?.get("replace") || "").toLowerCase() === "true";
 
   const allowedOs = parseJsonArray(rel.supported_os);
   const allowedArch = parseJsonArray(rel.supported_arch || '["x64","arm64","universal"]');
@@ -1963,36 +1937,28 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
   }
 
   // Prevent silently replacing an existing published package on the same (os, arch)
-  const existingForPlatform = await c.env.DB.prepare(
-    `SELECT id, storage_key FROM release_artefacts
-     WHERE release_id = ? AND COALESCE(NULLIF(os, ''), ?) = ? AND COALESCE(NULLIF(arch, ''), ?) = ?
-     LIMIT 1`
-  )
-    .bind(releaseId, rel.os, artOs, rel.arch, artArch)
-    .first<{ id: string; storage_key: string }>();
-
-  if (rel.status === "published" && existingForPlatform) {
-    return c.json(
-      {
-        error: "IMMUTABLE_RELEASE",
-        message: `Pakej untuk ${artOs}/${artArch} bagi keluaran yang sudah diterbitkan tidak boleh ditimpa. Sila cipta versi baharu.`
-      },
-      409
-    );
+  if (rel.status === "published") {
+    const existingForPlatform = await c.env.DB.prepare(
+      `SELECT id FROM release_artefacts
+       WHERE release_id = ? AND COALESCE(NULLIF(os, ''), ?) = ? AND COALESCE(NULLIF(arch, ''), ?) = ?
+       LIMIT 1`
+    )
+      .bind(releaseId, rel.os, artOs, rel.arch, artArch)
+      .first();
+    if (existingForPlatform) {
+      return c.json(
+        {
+          error: "IMMUTABLE_RELEASE",
+          message: `Pakej untuk ${artOs}/${artArch} bagi keluaran yang sudah diterbitkan tidak boleh ditimpa. Sila cipta versi baharu.`
+        },
+        409
+      );
+    }
   }
 
   const maxBytes = Number(c.env.MAX_UPLOAD_BYTES || "524288000");
   if (file.size <= 0 || file.size > maxBytes) {
     return c.json({ error: "FILE_SIZE_INVALID", message: "Saiz fail melebihi had yang dibenarkan." }, 400);
-  }
-  if (file.size > MAX_SINGLE_UPLOAD_BYTES) {
-    return c.json(
-      {
-        error: "USE_MULTIPART_UPLOAD",
-        message: `Fail melebihi 25 MB mesti dimuat naik melalui laluan Multipart R2 (/artefacts/multipart/init) untuk mengelakkan had memori Worker.`
-      },
-      413
-    );
   }
 
   const safe = sanitizeFilename(file.name);
@@ -2018,25 +1984,13 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
   }
 
   const storageKey = buildImmutableStorageKey(rel.product_id, rel.version, artOs, artArch, rel.channel, safe.filename);
-  const canReplaceDraft = replaceRequested && (rel.status === "draft" || rel.status === "ready");
-  const existingKey = await c.env.DB.prepare("SELECT id, release_id, storage_key FROM release_artefacts WHERE storage_key = ?")
-    .bind(storageKey)
-    .first<{ id: string; release_id: string; storage_key: string }>();
-
-  if (existingKey && !(canReplaceDraft && existingKey.release_id === releaseId)) {
+  const existingKey = await c.env.DB.prepare("SELECT id FROM release_artefacts WHERE storage_key = ?").bind(storageKey).first();
+  if (existingKey) {
     return c.json({ error: "IMMUTABLE_CONFLICT", message: "Laluan storan versi dan platform ini sudah wujud." }, 409);
   }
 
   const buf = await file.arrayBuffer();
   const checksum = await sha256Hex(buf);
-
-  const clientExpectedSha = form?.get("expected_sha256") ? String(form.get("expected_sha256")).trim().toLowerCase() : "";
-  if (clientExpectedSha && !timingSafeEqual(checksum, clientExpectedSha)) {
-    return c.json(
-      { error: "CHECKSUM_MISMATCH", message: "Pengesahan integriti SHA-256 gagal semasa muat naik. Sila cuba semula." },
-      400
-    );
-  }
 
   await c.env.STORAGE.put(storageKey, buf, {
     httpMetadata: { contentType: file.type || "application/octet-stream" },
@@ -2048,17 +2002,6 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
       sha256: checksum
     }
   });
-
-  // Clean up replaced draft artefact (only allowed on draft/ready releases!)
-  const toRemove = canReplaceDraft
-    ? (existingForPlatform || (existingKey && existingKey.release_id === releaseId ? existingKey : null))
-    : null;
-  if (toRemove) {
-    if (toRemove.storage_key !== storageKey) {
-      await c.env.STORAGE.delete(toRemove.storage_key).catch(() => {});
-    }
-    await c.env.DB.prepare("DELETE FROM release_artefacts WHERE id = ?").bind(toRemove.id).run();
-  }
 
   const artefactId = randomToken(12);
   const sigFormat = String(form?.get("signature_format") || "pending");
@@ -2093,7 +2036,7 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
   await logActivity(c.env.DB, {
     adminId: admin.adminId,
     adminUsername: admin.username,
-    action: toRemove ? "artefact.replace_draft" : "artefact.upload",
+    action: "artefact.upload",
     targetType: "release_artefact",
     targetId: artefactId,
     details: `${rel.product_id} v${rel.version} [${artOs}/${artArch}] ${safe.filename} (${file.size} bytes, SHA-256: ${checksum.slice(0, 12)}...)`,
@@ -2103,7 +2046,6 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
   return c.json(
     {
       success: true,
-      replaced_artefact_id: toRemove ? toRemove.id : null,
       artefact: {
         id: artefactId,
         os: artOs,
@@ -2113,440 +2055,11 @@ app.post("/api/v1/admin/releases/:id/artefacts", requireAdmin, async (c) => {
         file_size: file.size,
         sha256: checksum,
         storage_key: storageKey,
-        signature_status: sigStatus,
-        upload_mode: "single"
+        signature_status: sigStatus
       }
     },
     201
   );
-});
-
-// ===========================================================================
-// 3B. CHUNKED CLOUDFLARE R2 MULTIPART UPLOAD (Large Installers up to 500 MB)
-// Streams 8 MB chunks within 128 MB Worker RAM + O(1) DigestStream SHA-256!
-// ===========================================================================
-app.post("/api/v1/admin/releases/:id/artefacts/multipart/init", requireAdmin, async (c) => {
-  const denied = requireWriteRole(c);
-  if (denied) return denied;
-  const admin = c.get("admin")!;
-  const releaseId = c.req.param("id");
-  const body = await c.req.json().catch(() => null);
-  if (!body) return c.json({ error: "INVALID_BODY", message: "Data JSON tidak sah." }, 400);
-
-  await ensureMultipartUploadsTable(c.env.DB);
-
-  const rel = await c.env.DB.prepare(
-    `SELECT r.*, p.allowed_package_types, p.supported_os, p.supported_arch
-     FROM releases r
-     JOIN software_products p ON p.id = r.product_id
-     WHERE r.id = ?`
-  )
-    .bind(releaseId)
-    .first<any>();
-
-  if (!rel) return c.json({ error: "NOT_FOUND", message: "Keluaran tidak ditemui." }, 404);
-
-  const assertedProduct = body.product_id ? String(body.product_id).trim() : null;
-  if (assertedProduct && assertedProduct !== rel.product_id) {
-    return c.json({ error: "PRODUCT_MISMATCH", message: "Gagal: percubaan muat naik merentasi produk disekat." }, 403);
-  }
-
-  const artOs = String(body.os || rel.os).trim().toLowerCase();
-  const artArch = String(body.arch || rel.arch).trim().toLowerCase();
-  const packageLabel = String(body.package_label || "").trim();
-  const rawFilename = String(body.filename || "").trim();
-  const fileSize = Number(body.file_size || 0);
-  const contentType = String(body.content_type || "application/octet-stream").trim() || "application/octet-stream";
-  const expectedSha = body.expected_sha256 ? String(body.expected_sha256).trim().toLowerCase() : null;
-  const replaceRequested = Boolean(body.replace);
-
-  const allowedOs = parseJsonArray(rel.supported_os);
-  const allowedArch = parseJsonArray(rel.supported_arch || '["x64","arm64","universal"]');
-  if (allowedOs.length && !allowedOs.includes(artOs)) {
-    return c.json({ error: "UNSUPPORTED_OS", message: `OS '${artOs}' tidak disokong untuk produk ini.` }, 400);
-  }
-  if (allowedArch.length && !allowedArch.includes(artArch)) {
-    return c.json({ error: "UNSUPPORTED_ARCH", message: `Arkitektur '${artArch}' tidak disokong untuk produk ini.` }, 400);
-  }
-
-  const maxBytes = Number(c.env.MAX_UPLOAD_BYTES || "524288000");
-  if (!Number.isFinite(fileSize) || fileSize <= 0 || fileSize > maxBytes) {
-    return c.json(
-      {
-        error: "FILE_SIZE_INVALID",
-        message: `Saiz fail tidak sah atau melebihi had maksimum (${Math.round(maxBytes / (1024 * 1024))} MB).`
-      },
-      400
-    );
-  }
-
-  if (expectedSha && !/^[0-9a-f]{64}$/.test(expectedSha)) {
-    return c.json({ error: "INVALID_SHA256", message: "Format SHA-256 tidak sah (mesti 64 aksara heksadesimal)." }, 400);
-  }
-
-  const safe = sanitizeFilename(rawFilename);
-  if (!safe) {
-    await logActivity(c.env.DB, {
-      adminId: admin.adminId,
-      adminUsername: admin.username,
-      action: "artefact.upload_multipart_init",
-      targetType: "release",
-      targetId: releaseId,
-      details: `Sambungan fail ditolak: ${rawFilename}`,
-      result: "blocked"
-    });
-    return c.json({ error: "DISALLOWED_FILE_TYPE", message: "Jenis fail tidak dibenarkan dalam senarai putih." }, 400);
-  }
-
-  const prodAllowedTypes = parseJsonArray(rel.allowed_package_types);
-  if (prodAllowedTypes.length && !prodAllowedTypes.includes(safe.ext)) {
-    return c.json(
-      { error: "DISALLOWED_PRODUCT_FILE_TYPE", message: `Jenis fail .${safe.ext} tidak dibenarkan untuk produk ${rel.product_id}.` },
-      400
-    );
-  }
-
-  const existingForPlatform = await c.env.DB.prepare(
-    `SELECT id, storage_key FROM release_artefacts
-     WHERE release_id = ? AND COALESCE(NULLIF(os, ''), ?) = ? AND COALESCE(NULLIF(arch, ''), ?) = ?
-     LIMIT 1`
-  )
-    .bind(releaseId, rel.os, artOs, rel.arch, artArch)
-    .first<{ id: string; storage_key: string }>();
-
-  if (rel.status === "published" && existingForPlatform) {
-    return c.json(
-      {
-        error: "IMMUTABLE_RELEASE",
-        message: `Pakej untuk ${artOs}/${artArch} bagi keluaran yang sudah diterbitkan tidak boleh ditimpa. Sila cipta versi baharu.`
-      },
-      409
-    );
-  }
-
-  const storageKey = buildImmutableStorageKey(rel.product_id, rel.version, artOs, artArch, rel.channel, safe.filename);
-  const canReplaceDraft = replaceRequested && (rel.status === "draft" || rel.status === "ready");
-  const existingKey = await c.env.DB.prepare("SELECT id, release_id, storage_key FROM release_artefacts WHERE storage_key = ?")
-    .bind(storageKey)
-    .first<{ id: string; release_id: string; storage_key: string }>();
-
-  if (existingKey && !(canReplaceDraft && existingKey.release_id === releaseId)) {
-    return c.json(
-      {
-        error: "IMMUTABLE_CONFLICT",
-        message: "Laluan storan versi dan platform ini sudah wujud. Gunakan 'Ganti Fail' jika ini ialah keluaran draf."
-      },
-      409
-    );
-  }
-
-  const replaceArtefactId = canReplaceDraft
-    ? (existingForPlatform?.id || (existingKey && existingKey.release_id === releaseId ? existingKey.id : null))
-    : null;
-
-  const mp = await c.env.STORAGE.createMultipartUpload(storageKey, {
-    httpMetadata: { contentType },
-    customMetadata: {
-      product_id: rel.product_id,
-      version: rel.version,
-      os: artOs,
-      arch: artArch,
-      ...(expectedSha ? { expected_sha256: expectedSha } : {})
-    }
-  });
-
-  const uploadId = randomToken(16);
-  await c.env.DB.prepare(
-    `INSERT INTO multipart_uploads (
-      upload_id, release_id, product_id, r2_upload_id, storage_key, filename, file_ext,
-      expected_size, expected_sha256, content_type, os, arch, package_label,
-      replace_artefact_id, created_by, status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'uploading')`
-  )
-    .bind(
-      uploadId,
-      releaseId,
-      rel.product_id,
-      mp.uploadId,
-      storageKey,
-      safe.filename,
-      safe.ext,
-      fileSize,
-      expectedSha,
-      contentType,
-      artOs,
-      artArch,
-      packageLabel || `${artOs.toUpperCase()} (${artArch})`,
-      replaceArtefactId,
-      admin.username
-    )
-    .run();
-
-  return c.json(
-    {
-      success: true,
-      upload_id: uploadId,
-      storage_key: storageKey,
-      filename: safe.filename,
-      chunk_size: MULTIPART_CHUNK_BYTES,
-      max_upload_bytes: maxBytes,
-      replace_artefact_id: replaceArtefactId
-    },
-    201
-  );
-});
-
-app.put("/api/v1/admin/releases/:id/artefacts/multipart/:uploadId/part/:partNumber", requireAdmin, async (c) => {
-  const denied = requireWriteRole(c);
-  if (denied) return denied;
-  const releaseId = c.req.param("id");
-  const uploadId = c.req.param("uploadId");
-  const partNumber = Number(c.req.param("partNumber"));
-
-  if (!Number.isInteger(partNumber) || partNumber < 1 || partNumber > 10000) {
-    return c.json({ error: "INVALID_PART_NUMBER", message: "Nombor bahagian tidak sah (1–10000)." }, 400);
-  }
-
-  await ensureMultipartUploadsTable(c.env.DB);
-  const sess = await c.env.DB.prepare(
-    "SELECT * FROM multipart_uploads WHERE upload_id = ? AND release_id = ? AND status = 'uploading'"
-  )
-    .bind(uploadId, releaseId)
-    .first<any>();
-
-  if (!sess) {
-    return c.json({ error: "UPLOAD_SESSION_NOT_FOUND", message: "Sesi muat naik tidak ditemui atau telah tamat." }, 404);
-  }
-
-  const contentLen = Number(c.req.header("Content-Length") || "0");
-  if (contentLen > MAX_MULTIPART_PART_BYTES) {
-    return c.json({ error: "PART_TOO_LARGE", message: "Saiz bahagian melebihi had 25 MB." }, 413);
-  }
-
-  const chunkBuf = await c.req.arrayBuffer();
-  if (!chunkBuf || chunkBuf.byteLength <= 0 || chunkBuf.byteLength > MAX_MULTIPART_PART_BYTES) {
-    return c.json({ error: "INVALID_PART_SIZE", message: "Saiz bahagian fail tidak sah." }, 400);
-  }
-
-  const mp = c.env.STORAGE.resumeMultipartUpload(sess.storage_key, sess.r2_upload_id);
-  const uploaded = await mp.uploadPart(partNumber, chunkBuf);
-
-  return c.json({
-    success: true,
-    part_number: uploaded.partNumber,
-    etag: uploaded.etag,
-    bytes: chunkBuf.byteLength
-  });
-});
-
-app.post("/api/v1/admin/releases/:id/artefacts/multipart/:uploadId/complete", requireAdmin, async (c) => {
-  const denied = requireWriteRole(c);
-  if (denied) return denied;
-  const admin = c.get("admin")!;
-  const releaseId = c.req.param("id");
-  const uploadId = c.req.param("uploadId");
-  const body = await c.req.json().catch(() => null);
-
-  await ensureMultipartUploadsTable(c.env.DB);
-  const sess = await c.env.DB.prepare(
-    "SELECT * FROM multipart_uploads WHERE upload_id = ? AND release_id = ? AND status = 'uploading'"
-  )
-    .bind(uploadId, releaseId)
-    .first<any>();
-
-  if (!sess) {
-    return c.json({ error: "UPLOAD_SESSION_NOT_FOUND", message: "Sesi muat naik tidak ditemui atau sudah selesai." }, 404);
-  }
-
-  const rawParts = Array.isArray(body?.parts) ? body.parts : [];
-  if (!rawParts.length) {
-    return c.json({ error: "PARTS_REQUIRED", message: "Senarai bahagian muat naik diperlukan." }, 400);
-  }
-
-  const parts: R2UploadedPart[] = rawParts
-    .map((p: any) => ({
-      partNumber: Number(p.partNumber ?? p.part_number),
-      etag: String(p.etag || "")
-    }))
-    .filter((p: R2UploadedPart) => Number.isInteger(p.partNumber) && p.partNumber >= 1 && p.etag.length > 0)
-    .sort((a: R2UploadedPart, b: R2UploadedPart) => a.partNumber - b.partNumber);
-
-  if (parts.length !== rawParts.length) {
-    return c.json({ error: "INVALID_PARTS", message: "Metadata bahagian muat naik tidak lengkap." }, 400);
-  }
-
-  const mp = c.env.STORAGE.resumeMultipartUpload(sess.storage_key, sess.r2_upload_id);
-  try {
-    await mp.complete(parts);
-  } catch (err: any) {
-    await mp.abort().catch(() => {});
-    await c.env.DB.prepare("UPDATE multipart_uploads SET status = 'aborted', updated_at = datetime('now') WHERE upload_id = ?")
-      .bind(uploadId)
-      .run();
-    return c.json(
-      { error: "R2_MULTIPART_COMPLETE_FAILED", message: `Gagal menggabungkan bahagian fail di Cloudflare R2: ${err?.message || "ralat tidak diketahui"}` },
-      500
-    );
-  }
-
-  // Server-side R2 existence, exact size & O(1)-RAM streaming SHA-256 verification!
-  const storedObj = await c.env.STORAGE.get(sess.storage_key);
-  if (!storedObj) {
-    await c.env.DB.prepare("UPDATE multipart_uploads SET status = 'aborted', updated_at = datetime('now') WHERE upload_id = ?")
-      .bind(uploadId)
-      .run();
-    return c.json({ error: "R2_OBJECT_MISSING", message: "Fail tidak ditemui di Cloudflare R2 selepas digabungkan." }, 500);
-  }
-
-  if (Number(storedObj.size) !== Number(sess.expected_size)) {
-    await c.env.STORAGE.delete(sess.storage_key).catch(() => {});
-    await c.env.DB.prepare("UPDATE multipart_uploads SET status = 'aborted', updated_at = datetime('now') WHERE upload_id = ?")
-      .bind(uploadId)
-      .run();
-    return c.json(
-      {
-        error: "SIZE_MISMATCH",
-        message: `Saiz fail di R2 (${storedObj.size} bait) tidak sepadan dengan fail asal (${sess.expected_size} bait). Fail rosak telah dipadam.`
-      },
-      400
-    );
-  }
-
-  const serverSha256 = await sha256StreamHex(storedObj.body);
-  const expectedSha = String(body?.expected_sha256 || sess.expected_sha256 || "").trim().toLowerCase();
-  if (expectedSha && !timingSafeEqual(serverSha256, expectedSha)) {
-    await c.env.STORAGE.delete(sess.storage_key).catch(() => {});
-    await c.env.DB.prepare("UPDATE multipart_uploads SET status = 'aborted', updated_at = datetime('now') WHERE upload_id = ?")
-      .bind(uploadId)
-      .run();
-    await logActivity(c.env.DB, {
-      adminId: admin.adminId,
-      adminUsername: admin.username,
-      action: "artefact.upload_multipart_checksum_failed",
-      targetType: "release",
-      targetId: releaseId,
-      details: `SHA-256 tidak sepadan bagi ${sess.filename} (pelayan: ${serverSha256.slice(0, 12)}, pelanggan: ${expectedSha.slice(0, 12)})`,
-      result: "blocked"
-    });
-    return c.json(
-      {
-        error: "CHECKSUM_MISMATCH",
-        message: "Checksum SHA-256 fail di R2 tidak sepadan dengan fail asal. Muat naik dibatalkan demi keselamatan."
-      },
-      400
-    );
-  }
-
-  // Safely clean up replaced draft artefact if replacing a draft package
-  if (sess.replace_artefact_id) {
-    const oldRow = await c.env.DB.prepare("SELECT id, storage_key FROM release_artefacts WHERE id = ?")
-      .bind(sess.replace_artefact_id)
-      .first<{ id: string; storage_key: string }>();
-    if (oldRow) {
-      if (oldRow.storage_key !== sess.storage_key) {
-        await c.env.STORAGE.delete(oldRow.storage_key).catch(() => {});
-      }
-      await c.env.DB.prepare("DELETE FROM release_artefacts WHERE id = ?").bind(oldRow.id).run();
-    }
-  }
-
-  const artefactId = randomToken(12);
-  const sigFormat = String(body?.signature_format || "pending");
-  const sigValue = body?.signature_value ? String(body.signature_value).trim() : null;
-  const sigStatus = sigValue ? "verified" : "pending";
-
-  const relRow = await c.env.DB.prepare("SELECT version FROM releases WHERE id = ?").bind(releaseId).first<{ version: string }>();
-
-  await c.env.DB.batch([
-    c.env.DB.prepare(
-      `INSERT INTO release_artefacts (
-        id, release_id, storage_key, filename, file_ext, file_size, sha256, content_type,
-        os, arch, package_label, signature_format, signature_status, signature_value, upload_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')`
-    ).bind(
-      artefactId,
-      releaseId,
-      sess.storage_key,
-      sess.filename,
-      sess.file_ext,
-      Number(storedObj.size),
-      serverSha256,
-      sess.content_type,
-      sess.os,
-      sess.arch,
-      sess.package_label,
-      sigFormat,
-      sigStatus,
-      sigValue
-    ),
-    c.env.DB.prepare("UPDATE releases SET status = 'ready', updated_at = datetime('now') WHERE id = ? AND status = 'draft'").bind(releaseId),
-    c.env.DB.prepare("UPDATE multipart_uploads SET status = 'completed', expected_sha256 = ?, updated_at = datetime('now') WHERE upload_id = ?").bind(serverSha256, uploadId)
-  ]);
-
-  await logActivity(c.env.DB, {
-    adminId: admin.adminId,
-    adminUsername: admin.username,
-    action: sess.replace_artefact_id ? "artefact.replace_draft_multipart" : "artefact.upload_multipart",
-    targetType: "release_artefact",
-    targetId: artefactId,
-    details: `${sess.product_id} v${relRow?.version || "?"} [${sess.os}/${sess.arch}] ${sess.filename} (${storedObj.size} bytes, ${parts.length} parts, SHA-256: ${serverSha256.slice(0, 12)}...)`,
-    result: "success"
-  });
-
-  return c.json(
-    {
-      success: true,
-      replaced_artefact_id: sess.replace_artefact_id || null,
-      artefact: {
-        id: artefactId,
-        os: sess.os,
-        arch: sess.arch,
-        package_label: sess.package_label,
-        filename: sess.filename,
-        file_size: Number(storedObj.size),
-        sha256: serverSha256,
-        storage_key: sess.storage_key,
-        signature_status: sigStatus,
-        upload_mode: "multipart",
-        parts_count: parts.length
-      }
-    },
-    201
-  );
-});
-
-app.delete("/api/v1/admin/releases/:id/artefacts/multipart/:uploadId", requireAdmin, async (c) => {
-  const denied = requireWriteRole(c);
-  if (denied) return denied;
-  const admin = c.get("admin")!;
-  const releaseId = c.req.param("id");
-  const uploadId = c.req.param("uploadId");
-
-  await ensureMultipartUploadsTable(c.env.DB);
-  const sess = await c.env.DB.prepare("SELECT * FROM multipart_uploads WHERE upload_id = ? AND release_id = ?")
-    .bind(uploadId, releaseId)
-    .first<any>();
-
-  if (!sess) return c.json({ error: "NOT_FOUND" }, 404);
-
-  if (sess.status === "uploading") {
-    const mp = c.env.STORAGE.resumeMultipartUpload(sess.storage_key, sess.r2_upload_id);
-    await mp.abort().catch(() => {});
-    await c.env.DB.prepare("UPDATE multipart_uploads SET status = 'aborted', updated_at = datetime('now') WHERE upload_id = ?")
-      .bind(uploadId)
-      .run();
-    await logActivity(c.env.DB, {
-      adminId: admin.adminId,
-      adminUsername: admin.username,
-      action: "artefact.upload_abort",
-      targetType: "release",
-      targetId: releaseId,
-      details: `Muat naik multipart dibatalkan bagi ${sess.filename}`,
-      result: "success"
-    });
-  }
-
-  return c.json({ success: true, aborted: true });
 });
 
 // Controlled Lifecycle Transitions: publish, archive, withdraw, restore (Strictly scoped to product)
@@ -2586,12 +2099,6 @@ app.post("/api/v1/admin/releases/:id/status", requireAdmin, async (c) => {
         "UPDATE releases SET status = 'published', is_recommended = 1, published_at = COALESCE(published_at, datetime('now')), updated_at = datetime('now') WHERE id = ?"
       ).bind(id)
     ]);
-  } else if (action === "unpublish") {
-    await c.env.DB.prepare(
-      "UPDATE releases SET status = 'draft', is_recommended = 0, updated_at = datetime('now') WHERE id = ?"
-    )
-      .bind(id)
-      .run();
   } else if (action === "archive") {
     await c.env.DB.prepare(
       "UPDATE releases SET status = 'archived', is_recommended = 0, updated_at = datetime('now') WHERE id = ?"
@@ -2855,7 +2362,7 @@ app.get("/api/v1/admin/analytics/export.csv", requireAdmin, async (c) => {
   });
 });
 
-// Storage Management (Multi-product breakdown + LIVE Cloudflare R2 Connectivity & Integrity Audit)
+// Storage Management (Multi-product breakdown)
 app.get("/api/v1/admin/storage", requireAdmin, async (c) => {
   const productId = c.req.query("product_id")?.trim() || "";
   const sql = `
@@ -2873,45 +2380,9 @@ app.get("/api/v1/admin/storage", requireAdmin, async (c) => {
     ? await c.env.DB.prepare(sql).bind(productId).all<any>()
     : await c.env.DB.prepare(sql).all<any>();
 
-  // Query ALL known artefact storage keys (unfiltered) to accurately detect true R2 orphans
-  const { results: allRefKeys } = await c.env.DB.prepare("SELECT storage_key FROM release_artefacts").all<{ storage_key: string }>();
-  const knownDbKeys = new Set(allRefKeys.map((r) => r.storage_key));
-
-  // LIVE Cloudflare R2 probe (never assumes R2 works without listing the actual bucket!)
-  const maxUploadBytes = Number(c.env.MAX_UPLOAD_BYTES || "524288000");
-  const r2ObjectsByKey = new Map<string, { size: number; uploaded: string }>();
-  let r2Connected = false;
-  let r2Error: string | null = null;
-  let r2TotalObjects = 0;
-  let r2TotalBytes = 0;
-
-  try {
-    let cursor: string | undefined = undefined;
-    let pages = 0;
-    do {
-      const listed = await c.env.STORAGE.list({ cursor, limit: 1000 });
-      for (const obj of listed.objects || []) {
-        r2ObjectsByKey.set(obj.key, {
-          size: Number(obj.size || 0),
-          uploaded: obj.uploaded ? new Date(obj.uploaded).toISOString() : ""
-        });
-        r2TotalObjects += 1;
-        r2TotalBytes += Number(obj.size || 0);
-      }
-      cursor = listed.truncated ? listed.cursor : undefined;
-      pages += 1;
-    } while (cursor && pages < 10);
-    r2Connected = true;
-  } catch (err: any) {
-    r2Connected = false;
-    r2Error = err?.message || "Gagal menyambung ke bucket Cloudflare R2.";
-  }
-
   const byProductMap = new Map<string, { product_id: string; product_name: string; packages: number; bytes: number }>();
   let totalBytes = 0;
-  let missingInR2Count = 0;
-
-  const enrichedPackages = results.map((r) => {
+  for (const r of results) {
     const size = Number(r.file_size || 0);
     totalBytes += size;
     const cur = byProductMap.get(r.product_id) || {
@@ -2923,146 +2394,14 @@ app.get("/api/v1/admin/storage", requireAdmin, async (c) => {
     cur.packages += 1;
     cur.bytes += size;
     byProductMap.set(r.product_id, cur);
-
-    const r2Meta = r2ObjectsByKey.get(r.storage_key);
-    const r2Verified = r2Connected ? Boolean(r2Meta) : null;
-    if (r2Connected && !r2Meta) missingInR2Count += 1;
-
-    return {
-      ...r,
-      r2_verified: r2Verified,
-      r2_actual_size: r2Meta ? r2Meta.size : null
-    };
-  });
-
-  // Identify orphaned release installer blobs in R2 under `{product}/releases/...`
-  const orphans: Array<{ key: string; size: number; uploaded: string }> = [];
-  if (r2Connected) {
-    for (const [key, meta] of r2ObjectsByKey.entries()) {
-      if (key.includes("/releases/") && !knownDbKeys.has(key)) {
-        if (!productId || key.startsWith(`${productId}/releases/`)) {
-          orphans.push({ key, size: meta.size, uploaded: meta.uploaded });
-        }
-      }
-    }
   }
 
   return c.json({
-    total_packages: enrichedPackages.length,
+    total_packages: results.length,
     total_bytes: totalBytes,
     by_product: Array.from(byProductMap.values()),
-    packages: enrichedPackages,
-    orphans,
-    r2_health: {
-      provider: "Cloudflare R2",
-      bucket: "cjr-software-releases",
-      connected: r2Connected,
-      error: r2Error,
-      total_r2_objects: r2TotalObjects,
-      total_r2_bytes: r2TotalBytes,
-      missing_in_r2_count: missingInR2Count,
-      orphan_r2_count: orphans.length,
-      max_upload_bytes: maxUploadBytes,
-      chunk_size_bytes: MULTIPART_CHUNK_BYTES,
-      upload_mode: "chunked_r2_multipart",
-      checked_at: new Date().toISOString()
-    }
+    packages: results
   });
-});
-
-// Live Read/Write/Delete Probe for Cloudflare R2 Storage Verification
-app.post("/api/v1/admin/storage/test", requireAdmin, async (c) => {
-  const denied = requireWriteRole(c);
-  if (denied) return denied;
-  const admin = c.get("admin")!;
-  const started = Date.now();
-  const probeKey = `.healthcheck/probe-${randomToken(8)}.txt`;
-  const payload = `cjr-r2-probe:${new Date().toISOString()}`;
-
-  try {
-    await c.env.STORAGE.put(probeKey, payload, { httpMetadata: { contentType: "text/plain" } });
-    const obj = await c.env.STORAGE.get(probeKey);
-    const readBack = obj ? await obj.text() : "";
-    await c.env.STORAGE.delete(probeKey);
-    const verified = readBack === payload;
-    const elapsedMs = Date.now() - started;
-
-    await logActivity(c.env.DB, {
-      adminId: admin.adminId,
-      adminUsername: admin.username,
-      action: "storage.health_test",
-      targetType: "r2_bucket",
-      targetId: "cjr-software-releases",
-      details: verified ? `Ujian baca/tulis R2 berjaya (${elapsedMs} ms)` : "Kandungan baca semula R2 tidak sepadan",
-      result: verified ? "success" : "failure"
-    });
-
-    if (!verified) {
-      return c.json({ ok: false, error: "READBACK_MISMATCH", message: "Ujian baca semula R2 tidak sepadan." }, 500);
-    }
-    return c.json({
-      ok: true,
-      bucket: "cjr-software-releases",
-      latency_ms: elapsedMs,
-      checked_at: new Date().toISOString(),
-      message: `Sambungan baca/tulis Cloudflare R2 disahkan aktif (${elapsedMs} ms).`
-    });
-  } catch (err: any) {
-    await logActivity(c.env.DB, {
-      adminId: admin.adminId,
-      adminUsername: admin.username,
-      action: "storage.health_test",
-      targetType: "r2_bucket",
-      targetId: "cjr-software-releases",
-      details: err?.message || "Ralat R2",
-      result: "failure"
-    });
-    return c.json(
-      { ok: false, error: "R2_PROBE_FAILED", message: `Ujian R2 gagal: ${err?.message || "ralat tidak diketahui"}` },
-      500
-    );
-  }
-});
-
-// Safe Cleanup for Confirmed Orphaned Release Blobs in R2 (never touches referenced releases or logos)
-app.post("/api/v1/admin/storage/cleanup-orphans", requireAdmin, async (c) => {
-  const denied = requireWriteRole(c);
-  if (denied) return denied;
-  const admin = c.get("admin")!;
-
-  const { results: allRefKeys } = await c.env.DB.prepare("SELECT storage_key FROM release_artefacts").all<{ storage_key: string }>();
-  const knownDbKeys = new Set(allRefKeys.map((r) => r.storage_key));
-
-  await ensureMultipartUploadsTable(c.env.DB);
-  const { results: activeUploads } = await c.env.DB.prepare("SELECT storage_key FROM multipart_uploads WHERE status = 'uploading'").all<{ storage_key: string }>();
-  for (const u of activeUploads) knownDbKeys.add(u.storage_key);
-
-  const deletedKeys: string[] = [];
-  let cursor: string | undefined = undefined;
-  let pages = 0;
-  do {
-    const listed = await c.env.STORAGE.list({ cursor, limit: 1000 });
-    for (const obj of listed.objects || []) {
-      if (obj.key.includes("/releases/") && !knownDbKeys.has(obj.key)) {
-        await c.env.STORAGE.delete(obj.key);
-        deletedKeys.push(obj.key);
-      }
-    }
-    cursor = listed.truncated ? listed.cursor : undefined;
-    pages += 1;
-  } while (cursor && pages < 10);
-
-  await logActivity(c.env.DB, {
-    adminId: admin.adminId,
-    adminUsername: admin.username,
-    action: "storage.cleanup_orphans",
-    targetType: "r2_bucket",
-    targetId: "cjr-software-releases",
-    details: `Membersihkan ${deletedKeys.length} fail yatim R2`,
-    result: "success"
-  });
-
-  return c.json({ success: true, deleted_count: deletedKeys.length, deleted_keys: deletedKeys });
 });
 
 app.delete("/api/v1/admin/storage/:artefactId", requireAdmin, async (c) => {
@@ -3161,6 +2500,15 @@ registerSamRoutes(app, {
   requireAdmin,
   requireWriteRole,
   resolveAdminSession,
+  getEffectiveApiBase,
+  logActivity
+});
+
+// Register STiM Central Licensing System Routes (Admin + /activate Portal + Desktop Offline API)
+registerLicensingRoutes(app, {
+  requireAdmin,
+  requireWriteRole,
+  getClientIp,
   getEffectiveApiBase,
   logActivity
 });
